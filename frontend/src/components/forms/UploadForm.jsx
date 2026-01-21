@@ -3,6 +3,7 @@ import { Save, User, Mail, Building2, Users, FileText, Calendar, Link, CheckCirc
 import { motion, AnimatePresence } from 'framer-motion';
 import { isValidEmailDomain, getEmailDomainError, ALLOWED_EMAIL_DOMAINS } from '../../config/constants';
 import api from '../../api/axios';
+import CustomDatePicker from '../common/CustomDatePicker';
 
 const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup = false }) => {
     const [loading, setLoading] = useState(false);
@@ -343,18 +344,12 @@ const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup =
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label className={labelClass}>
-                                <Calendar size={16} className="text-green-500" />
-                                Date of Publication/Grant *
-                            </label>
-                            <input
-                                required
-                                type="date"
-                                name="dateOfApproval"
-                                value={formData.dateOfApproval || ''}
-                                onChange={handleChange}
-                                max={new Date().toISOString().split('T')[0]}
-                                className={inputClass}
+                            <CustomDatePicker
+                                label="Date of Publication/Grant"
+                                required={true}
+                                value={formData.dateOfApproval}
+                                onChange={(val) => setFormData(prev => ({ ...prev, dateOfApproval: val }))}
+                                maxDate={new Date().toISOString().split('T')[0]}
                             />
                         </div>
 

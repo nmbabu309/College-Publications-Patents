@@ -26,6 +26,7 @@ const isAdmin = async (email) => {
 router.post("/isAdmin", verifyToken, async (req, res) => {
   try {
     const email = req.user.userEmail;
+    // TODO DEPLOYMENT: Remove debug logs before production
     console.log(`[DEBUG] /isAdmin check for: '${email}'`);
     const isUserAdmin = await isAdmin(email);
     console.log(`[DEBUG] /isAdmin DB result:`, isUserAdmin);
@@ -230,6 +231,7 @@ router.put("/formEntryUpdate", verifyToken, async (req, res) => {
 router.delete("/deleteEntry/:id", verifyToken, async (req, res) => {
   const { id } = req.params;
   const userEmail = req.user.userEmail;
+  // TODO DEPLOYMENT: Remove debug log
   console.log(userEmail);
   try {
     // 1. Check ownership
