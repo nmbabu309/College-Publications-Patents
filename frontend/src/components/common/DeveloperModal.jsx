@@ -37,7 +37,7 @@ const DeveloperModal = ({ isOpen, onClose }) => {
 
               <h3 className="text-xl font-bold font-heading text-slate-900 mb-2">Designed & Developed by</h3>
               <p className="text-slate-500 text-sm mb-8">
-                Department of Computer Science & Engineering CSE-B Batch of 2023
+                Department of Computer Science & Engineering CSE Batch of 2027
               </p>
 
               <div className="flex flex-wrap justify-center gap-6 md:gap-8">

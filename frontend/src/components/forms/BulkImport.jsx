@@ -183,8 +183,18 @@ const BulkImport = ({ isOpen, onClose, onSuccess }) => {
               documentLink: row['Document Link'] || row['documentLink'] || ''
             };
 
-            // Email domain validation
-            if (!payload.email || !isValidEmailDomain(payload.email)) {
+            // Validate email field exists
+            if (!payload.email || payload.email.trim() === '') {
+              throw new Error('Email is required');
+            }
+
+            // Validate email format (basic check)
+            if (!payload.email.includes('@') || payload.email.split('@').length !== 2) {
+              throw new Error('Invalid email format');
+            }
+
+            // Validate email domain (only if domain restriction is configured)
+            if (!isValidEmailDomain(payload.email)) {
               throw new Error(getEmailDomainError());
             }
 

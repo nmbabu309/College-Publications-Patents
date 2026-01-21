@@ -23,6 +23,56 @@ const isAdmin = async (email) => {
   }
 };
 
+// Helper function to format date for MySQL
+const formatDateForMySQL = (dateString) => {
+  if (!dateString) return null;
+
+  try {
+    // Handle different date formats
+    let date;
+
+    // Check if it's a number (Excel serial date)
+    if (typeof dateString === 'number') {
+      // Excel serial date (days since 1899-12-30)
+      date = new Date((dateString - 25569) * 86400 * 1000);
+    }
+    // Check for DD.MM.YYYY format (European)
+    else if (typeof dateString === 'string' && /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(dateString.trim())) {
+      const [day, month, year] = dateString.trim().split('.');
+      date = new Date(year, month - 1, day);
+    }
+    // Check for DD/MM/YYYY format
+    else if (typeof dateString === 'string' && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateString.trim())) {
+      const [day, month, year] = dateString.trim().split('/');
+      date = new Date(year, month - 1, day);
+    }
+    // Check for YYYY-MM-DD format (ISO)
+    else if (typeof dateString === 'string' && /^\d{4}-\d{1,2}-\d{1,2}/.test(dateString.trim())) {
+      date = new Date(dateString.trim());
+    }
+    // Default: try parsing as-is
+    else {
+      date = new Date(dateString);
+    }
+
+    // Check if date is valid
+    if (isNaN(date.getTime())) {
+      console.error('Invalid date:', dateString);
+      return null;
+    }
+
+    // Convert to YYYY-MM-DD format
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+  } catch (err) {
+    console.error("Date formatting error:", err, "Input:", dateString);
+    return null;
+  }
+};
+
 router.post("/isAdmin", verifyToken, async (req, res) => {
   try {
     const email = req.user.userEmail;
@@ -82,7 +132,7 @@ router.post("/formEntry", verifyToken, async (req, res) => {
         patentId,
         patentTitle,
         approvalType,
-        dateOfApproval,
+        formatDateForMySQL(dateOfApproval),
         documentLink
       ]
     );
@@ -90,7 +140,13 @@ router.post("/formEntry", verifyToken, async (req, res) => {
     await logAction(req.user.userEmail, "CREATE", `Created patent: ${patentTitle}`);
     return res.status(200).json({ message: "Patent submitted successfully" });
   } catch (e) {
-    console.log(e);
+    console.error('❌ Error in /formEntry:');
+    console.error('Error message:', e.message);
+    console.error('Error code:', e.code);
+    console.error('SQL State:', e.sqlState);
+    console.error('SQL Message:', e.sqlMessage);
+    console.error('Request body:', req.body);
+    console.error('Stack:', e.stack);
     return res.status(500).json({ message: "Internal server error" });
   }
 });
@@ -147,7 +203,7 @@ router.put("/formEntryBatchUpdate", verifyToken, async (req, res) => {
         row.patentId ?? null,
         row.patentTitle ?? null,
         row.approvalType ?? null,
-        row.dateOfApproval ?? null,
+        formatDateForMySQL(row.dateOfApproval ?? null),
         row.documentLink ?? null,
         row.id
       ]);
@@ -214,7 +270,7 @@ router.put("/formEntryUpdate", verifyToken, async (req, res) => {
         patentId,
         patentTitle,
         approvalType,
-        dateOfApproval,
+        formatDateForMySQL(dateOfApproval),
         documentLink,
         id
       ]

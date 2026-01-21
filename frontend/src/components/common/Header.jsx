@@ -30,7 +30,11 @@ const Header = () => {
 
             <div className="h-8 w-px bg-slate-200 mx-2 hidden sm:block"></div>
 
-            <Link to="/" className="flex items-center gap-3 group">
+            <Link
+              to="/"
+              className="flex items-center gap-3 group"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            >
               <div className="flex flex-col">
                 <span className="font-heading font-bold text-xs sm:text-sm md:text-lg leading-tight text-slate-900 line-clamp-1">
                   NRI Institute of Technology
