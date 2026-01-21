@@ -10,7 +10,7 @@ const createDatabaseIfNotExists = async () => {
             password: process.env.DB_PASSWORD
         });
 
-        const dbName = process.env.DB_NAME || 'nri_portal';
+        const dbName = process.env.DB_NAME || 'patent_portal';
 
         // Create database if it doesn't exist
         await connection.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\``);
@@ -30,7 +30,7 @@ export const db = mysql.createPool({
     host: process.env.DB_HOST || 'localhost',
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME || 'nri_portal',
+    database: process.env.DB_NAME || 'patent_portal',
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0
@@ -42,27 +42,18 @@ const initDb = async () => {
         console.log('✅ Connected to MySQL database');
 
         await connection.query(`
-            CREATE TABLE IF NOT EXISTS publications (
+            CREATE TABLE IF NOT EXISTS patents (
                 id INT AUTO_INCREMENT PRIMARY KEY,
-                publicationType TEXT,
-                mainAuthor TEXT,
-                title TEXT,
                 email TEXT,
-                phone TEXT,
-                dept TEXT,
-                coauthors TEXT,
-                journal TEXT,
-                publisher TEXT,
-                year INT,
-                vol TEXT,
-                issueNo TEXT,
-                pages TEXT,
-                indexation TEXT,
-                issnNo TEXT,
-                journalLink TEXT,
-                ugcApproved TEXT,
-                impactFactor TEXT,
-                pdfUrl TEXT
+                facultyName TEXT,
+                designation TEXT,
+                department TEXT,
+                coApplicants TEXT,
+                patentId TEXT,
+                patentTitle TEXT,
+                approvalType TEXT,
+                dateOfApproval DATE,
+                documentLink TEXT
             )
         `);
 
@@ -88,7 +79,9 @@ const initDb = async () => {
         console.log('✅ Database tables initialized successfully');
     } catch (error) {
         console.error('❌ Error initializing database tables:', error.message);
+        throw error;
     }
 };
 
-initDb();
+// Export the initialization promise
+export const dbReady = initDb();

@@ -48,64 +48,46 @@ const logAction = async (userEmail, action, details) => {
 
 router.post("/formEntry", verifyToken, async (req, res) => {
   const {
-    publicationType,
-    mainAuthor,
-    title,
     email,
-    phone,
-    dept,
-    coauthors,
-    journal,
-    publisher,
-    year,
-    vol,
-    issueNo,
-    pages,
-    indexation,
-    issnNo,
-    journalLink,
-    ugcApproved,
-    impactFactor,
-    pdfUrl,
+    facultyName,
+    designation,
+    department,
+    coApplicants,
+    patentId,
+    patentTitle,
+    approvalType,
+    dateOfApproval,
+    documentLink,
   } = req.body;
 
 
   try {
-    // Check for duplicate title
-    const [existingRows] = await db.query("SELECT 1 FROM publications WHERE title = ?", [title]);
+    // Check for duplicate patent ID
+    const [existingRows] = await db.query("SELECT 1 FROM patents WHERE patentId = ?", [patentId]);
     if (existingRows.length > 0) {
-      return res.status(409).json({ message: "Duplicate entry: Publication with this title already exists." });
+      return res.status(409).json({ message: "Duplicate entry: Patent with this ID already exists." });
     }
 
     await db.query(
-      `INSERT INTO publications 
-  (publicationType, mainAuthor, title, email, phone, dept, coauthors, journal, publisher, year, vol, issueNo, pages, indexation, issnNo, journalLink, ugcApproved, impactFactor, pdfUrl)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO patents 
+  (email, facultyName, designation, department, coApplicants, patentId, patentTitle, approvalType, dateOfApproval, documentLink)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
-        publicationType,
-        mainAuthor,
-        title,
         email,
-        phone,
-        dept,
-        coauthors,
-        journal,
-        publisher,
-        year,
-        vol,
-        issueNo,
-        pages,
-        indexation,
-        issnNo,
-        journalLink,
-        ugcApproved,
-        impactFactor,
-        pdfUrl
+        facultyName,
+        designation,
+        department,
+        coApplicants,
+        patentId,
+        patentTitle,
+        approvalType,
+        dateOfApproval,
+        documentLink
       ]
     );
 
-    await logAction(req.user.userEmail, "CREATE", `Created publication: ${title}`);
-    return res.status(200).json({ message: "data stored suceessfully" });
+    await logAction(req.user.userEmail, "CREATE", `Created patent: ${patentTitle}`);
+    return res.status(200).json({ message: "Patent submitted successfully" });
   } catch (e) {
     console.log(e);
     return res.status(500).json({ message: "Internal server error" });
@@ -139,57 +121,39 @@ router.put("/formEntryBatchUpdate", verifyToken, async (req, res) => {
     await connection.beginTransaction();
 
     const query = `
-      UPDATE publications
+      UPDATE patents
       SET 
-        publicationType = COALESCE(?, publicationType),
-        mainAuthor = COALESCE(?, mainAuthor),
-        title = COALESCE(?, title),
         email = COALESCE(?, email),
-        phone = COALESCE(?, phone),
-        dept = COALESCE(?, dept),
-        coauthors = COALESCE(?, coauthors),
-        journal = COALESCE(?, journal),
-        publisher = COALESCE(?, publisher),
-        year = COALESCE(?, year),
-        vol = COALESCE(?, vol),
-        issueNo = COALESCE(?, issueNo),
-        pages = COALESCE(?, pages),
-        indexation = COALESCE(?, indexation),
-        issnNo = COALESCE(?, issnNo),
-        journalLink = COALESCE(?, journalLink),
-        ugcApproved = COALESCE(?, ugcApproved),
-        impactFactor = COALESCE(?, impactFactor),
-        pdfUrl = COALESCE(?, pdfUrl)
+        facultyName = COALESCE(?, facultyName),
+        designation = COALESCE(?, designation),
+        department = COALESCE(?, department),
+        coApplicants = COALESCE(?, coApplicants),
+        patentId = COALESCE(?, patentId),
+        patentTitle = COALESCE(?, patentTitle),
+        approvalType = COALESCE(?, approvalType),
+        dateOfApproval = COALESCE(?, dateOfApproval),
+        documentLink = COALESCE(?, documentLink)
       WHERE id = ?
     `;
 
     for (const row of updates) {
       await connection.query(query, [
-        row.publicationType ?? null,
-        row.mainAuthor ?? null,
-        row.title ?? null,
         row.email ?? null,
-        row.phone ?? null,
-        row.dept ?? null,
-        row.coauthors ?? null,
-        row.journal ?? null,
-        row.publisher ?? null,
-        row.year ?? null,
-        row.vol ?? null,
-        row.issueNo ?? null,
-        row.pages ?? null,
-        row.indexation ?? null,
-        row.issnNo ?? null,
-        row.journalLink ?? null,
-        row.ugcApproved ?? null,
-        row.impactFactor ?? null,
-        row.pdfUrl ?? null,
+        row.facultyName ?? null,
+        row.designation ?? null,
+        row.department ?? null,
+        row.coApplicants ?? null,
+        row.patentId ?? null,
+        row.patentTitle ?? null,
+        row.approvalType ?? null,
+        row.dateOfApproval ?? null,
+        row.documentLink ?? null,
         row.id
       ]);
     }
 
     await connection.commit();
-    await logAction(req.user.userEmail, "BATCH_UPDATE", `Batch updated ${updates.length} entries`);
+    await logAction(req.user.userEmail, "BATCH_UPDATE", `Batch updated ${updates.length} patents`);
 
     return res
       .status(200)
@@ -206,75 +170,57 @@ router.put("/formEntryBatchUpdate", verifyToken, async (req, res) => {
 router.put("/formEntryUpdate", verifyToken, async (req, res) => {
   const {
     id,
-    publicationType,
-    mainAuthor,
-    title,
     email,
-    phone,
-    dept,
-    coauthors,
-    journal,
-    publisher,
-    year,
-    vol,
-    issueNo,
-    pages,
-    indexation,
-    issnNo,
-    journalLink,
-    ugcApproved,
-    impactFactor,
-    pdfUrl,
+    facultyName,
+    designation,
+    department,
+    coApplicants,
+    patentId,
+    patentTitle,
+    approvalType,
+    dateOfApproval,
+    documentLink,
   } = req.body;
 
   const userEmail = req.user.userEmail;
 
   try {
     // Check ownership or admin
-    const [rows] = await db.query("SELECT email FROM publications WHERE id = ?", [id]);
+    const [rows] = await db.query("SELECT email FROM patents WHERE id = ?", [id]);
     const entry = rows[0];
 
     if (!entry) {
-      return res.status(404).json({ message: "Entry not found" });
+      return res.status(404).json({ message: "Patent not found" });
     }
 
     const isUserAdmin = await isAdmin(userEmail);
     if (entry.email !== userEmail && !isUserAdmin) {
       return res
         .status(403)
-        .json({ message: "You are not authorized to edit this entry" });
+        .json({ message: "You are not authorized to edit this patent" });
     }
 
     await db.query(
-      `UPDATE publications 
-      SET publicationType = ?, mainAuthor = ?, title = ?, email = ?, phone = ?, dept = ?, coauthors = ?, journal = ?, publisher = ?, year = ?, vol = ?, issueNo = ?, pages = ?, indexation = ?, issnNo = ?, journalLink = ?, ugcApproved = ?, impactFactor = ?, pdfUrl = ?
+      `UPDATE patents 
+      SET email = ?, facultyName = ?, designation = ?, department = ?, coApplicants = ?, patentId = ?, patentTitle = ?, approvalType = ?, dateOfApproval = ?, documentLink = ?
       WHERE id = ?`,
       [
-        publicationType,
-        mainAuthor,
-        title,
         email,
-        phone,
-        dept,
-        coauthors,
-        journal,
-        publisher,
-        year,
-        vol,
-        issueNo,
-        pages,
-        indexation,
-        issnNo,
-        journalLink,
-        ugcApproved,
-        impactFactor,
-        pdfUrl,
+        facultyName,
+        designation,
+        department,
+        coApplicants,
+        patentId,
+        patentTitle,
+        approvalType,
+        dateOfApproval,
+        documentLink,
         id
       ]
     );
 
-    await logAction(userEmail, "UPDATE", `Updated publication ID: ${id}`);
-    return res.status(200).json({ message: "Data updated successfully" });
+    await logAction(userEmail, "UPDATE", `Updated patent ID: ${id} - ${patentTitle}`);
+    return res.status(200).json({ message: "Patent updated successfully" });
   } catch (e) {
     console.log(e);
     return res.status(500).json({ message: "Internal server error" });
@@ -287,28 +233,28 @@ router.delete("/deleteEntry/:id", verifyToken, async (req, res) => {
   console.log(userEmail);
   try {
     // 1. Check ownership
-    const [rows] = await db.query("SELECT email FROM publications WHERE id = ?", [id]);
+    const [rows] = await db.query("SELECT email FROM patents WHERE id = ?", [id]);
     const entry = rows[0];
 
     if (!entry) {
-      return res.status(404).json({ message: "Publication not found" });
+      return res.status(404).json({ message: "Patent not found" });
     }
 
     const isUserAdmin = await isAdmin(userEmail);
     if (entry.email !== userEmail && !isUserAdmin) {
       return res
         .status(403)
-        .json({ message: "You are not authorized to delete this entry" });
+        .json({ message: "You are not authorized to delete this patent" });
     }
 
     // 2. Delete
-    await db.query("DELETE FROM publications WHERE id = ?", [id]);
+    await db.query("DELETE FROM patents WHERE id = ?", [id]);
 
-    await logAction(userEmail, "DELETE", `Deleted publication ID: ${id}`);
+    await logAction(userEmail, "DELETE", `Deleted patent ID: ${id}`);
 
     return res
       .status(200)
-      .json({ message: "Publication deleted successfully" });
+      .json({ message: "Patent deleted successfully" });
   } catch (e) {
     console.error(e);
     return res.status(500).json({ message: "Internal server error" });
@@ -317,7 +263,7 @@ router.delete("/deleteEntry/:id", verifyToken, async (req, res) => {
 
 router.get("/formGet", async (req, res) => {
   try {
-    const [rows] = await db.query("select * from publications");
+    const [rows] = await db.query("select * from patents");
     return res.json(rows);
   } catch (e) {
     console.error(e);
@@ -328,16 +274,16 @@ router.get("/formGet", async (req, res) => {
 router.get("/downloadExcel", async (req, res) => {
   try {
     // Fetch all rows
-    const [rows] = await db.query("SELECT * FROM publications");
+    const [rows] = await db.query("SELECT * FROM patents");
 
     // Create workbook + sheet
     const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet("Publications");
+    const worksheet = workbook.addWorksheet("Patents");
 
     // 1. Add Title Row
-    worksheet.mergeCells("A1:T1");
+    worksheet.mergeCells("A1:K1");
     const titleRow = worksheet.getRow(1);
-    titleRow.getCell(1).value = "FACULTY PAPER PUBLICATIONS";
+    titleRow.getCell(1).value = "FACULTY PATENTS";
     titleRow.getCell(1).font = {
       name: "Arial",
       family: 4,
@@ -350,25 +296,16 @@ router.get("/downloadExcel", async (req, res) => {
     // 2. Define Headers & Widths manually
     const columns = [
       { header: "ID", key: "id", width: 10 },
-      { header: "Publication Type", key: "publicationType", width: 25 },
-      { header: "Main Author", key: "mainAuthor", width: 25 },
-      { header: "Title", key: "title", width: 40 },
       { header: "Email", key: "email", width: 30 },
-      { header: "Phone", key: "phone", width: 15 },
-      { header: "Dept", key: "dept", width: 15 },
-      { header: "Coauthors", key: "coauthors", width: 30 },
-      { header: "Journal", key: "journal", width: 25 },
-      { header: "Publisher", key: "publisher", width: 25 },
-      { header: "Year", key: "year", width: 10 },
-      { header: "Volume", key: "vol", width: 10 },
-      { header: "Issue No", key: "issueNo", width: 10 },
-      { header: "Pages", key: "pages", width: 15 },
-      { header: "Indexation", key: "indexation", width: 20 },
-      { header: "ISSN/ISBN No", key: "issnNo", width: 20 },
-      { header: "Journal Link", key: "journalLink", width: 30 },
-      { header: "UGC Approved", key: "ugcApproved", width: 15 },
-      { header: "Impact Factor", key: "impactFactor", width: 15 },
-      { header: "DOI Link", key: "pdfUrl", width: 40 },
+      { header: "Faculty Name", key: "facultyName", width: 25 },
+      { header: "Designation", key: "designation", width: 25 },
+      { header: "Department", key: "department", width: 20 },
+      { header: "Co-Applicants", key: "coApplicants", width: 30 },
+      { header: "Patent ID", key: "patentId", width: 20 },
+      { header: "Patent Title", key: "patentTitle", width: 40 },
+      { header: "Approval Type", key: "approvalType", width: 20 },
+      { header: "Date of Approval", key: "dateOfApproval", width: 20 },
+      { header: "Document Link", key: "documentLink", width: 40 },
     ];
 
     // Set widths
@@ -423,7 +360,7 @@ router.get("/downloadExcel", async (req, res) => {
     );
     res.setHeader(
       "Content-Disposition",
-      "attachment; filename=publications.xlsx"
+      "attachment; filename=patents.xlsx"
     );
 
     // Write workbook to response
@@ -440,12 +377,12 @@ router.get("/downloadTemplate", async (req, res) => {
   try {
     // Generate a new workbook for the template
     const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet("Publications");
+    const worksheet = workbook.addWorksheet("Patents");
 
     // 1. Add Title Row
-    worksheet.mergeCells("A1:T1");
+    worksheet.mergeCells("A1:K1");
     const titleRow = worksheet.getRow(1);
-    titleRow.getCell(1).value = "FACULTY PAPER PUBLICATIONS";
+    titleRow.getCell(1).value = "FACULTY PATENTS";
     titleRow.getCell(1).font = {
       name: "Arial",
       family: 4,
@@ -458,25 +395,16 @@ router.get("/downloadTemplate", async (req, res) => {
     // 2. Define Headers & Widths manually
     const columns = [
       { header: "ID", width: 10 },
-      { header: "Publication Type", width: 25 },
-      { header: "Main Author", width: 25 },
-      { header: "Title", width: 40 },
       { header: "Email", width: 30 },
-      { header: "Phone", width: 15 },
-      { header: "Dept", width: 15 },
-      { header: "Coauthors", width: 30 },
-      { header: "Journal", width: 25 },
-      { header: "Publisher", width: 25 },
-      { header: "Year", width: 10 },
-      { header: "Volume", width: 10 },
-      { header: "Issue No", width: 10 },
-      { header: "Pages", width: 15 },
-      { header: "Indexation", width: 20 },
-      { header: "ISSN/ISBN No", width: 20 },
-      { header: "Journal Link", width: 30 },
-      { header: "UGC Approved", width: 15 },
-      { header: "Impact Factor", width: 15 },
-      { header: "DOI Link", width: 40 },
+      { header: "Faculty Name", width: 25 },
+      { header: "Designation", width: 25 },
+      { header: "Department", width: 20 },
+      { header: "Co-Applicants", width: 30 },
+      { header: "Patent ID", width: 20 },
+      { header: "Patent Title", width: 40 },
+      { header: "Approval Type", width: 20 },
+      { header: "Date of Approval", width: 20 },
+      { header: "Document Link", width: 40 },
     ];
 
     // Set widths
@@ -512,7 +440,7 @@ router.get("/downloadTemplate", async (req, res) => {
     );
     res.setHeader(
       "Content-Disposition",
-      "attachment; filename=publications_template.xlsx"
+      "attachment; filename=patents_template.xlsx"
     );
 
     // Write workbook to response

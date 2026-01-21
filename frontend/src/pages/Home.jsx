@@ -57,7 +57,7 @@ const Home = () => {
               transition={{ delay: 0.1, duration: 0.5 }}
               className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.1] drop-shadow-sm"
             >
-              Faculty <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">Publications</span> Portal
+              Faculty <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">Patents</span> Portal
             </motion.h1>
 
             <motion.p
@@ -66,7 +66,7 @@ const Home = () => {
               transition={{ delay: 0.2 }}
               className="max-w-2xl mx-auto text-base md:text-xl text-slate-200 leading-relaxed drop-shadow-sm"
             >
-              A centralized repository for accessing and managing research publications, journals, and academic contributions by our esteemed faculty.
+              A centralized repository for accessing and managing research patents, innovations, and academic contributions by our esteemed faculty.
             </motion.p>
 
             <motion.div
@@ -76,10 +76,10 @@ const Home = () => {
               className="flex flex-wrap items-center justify-center gap-4 pt-4"
             >
               <a
-                href="#publications"
+                href="#patents"
                 className="btn bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-3.5 rounded-full shadow-lg shadow-indigo-900/50 hover:shadow-indigo-900/60 transition-all transform hover:-translate-y-0.5 text-base font-medium"
               >
-                View Publications
+                View Patents
               </a>
               <button
                 onClick={() => {
@@ -98,7 +98,7 @@ const Home = () => {
         </section>
 
         {/* Data Table Section */}
-        <section id="publications" className="space-y-4">
+        <section id="patents" className="space-y-4">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <a

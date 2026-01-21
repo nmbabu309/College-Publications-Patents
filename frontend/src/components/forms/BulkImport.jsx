@@ -63,10 +63,9 @@ const BulkImport = ({ isOpen, onClose, onSuccess }) => {
 
     // Define headers
     const headers = [
-      'Row #', 'Status', 'Error Message', 'Publication Type', 'Main Author', 'Title', 'Email', 'Phone',
-      'Dept', 'Coauthors', 'Journal', 'Publisher', 'Year', 'Volume', 'Issue No',
-      'Pages', 'Indexation', 'ISSN/ISBN No', 'Journal Link', 'UGC Approved',
-      'Impact Factor', 'DOI Link'
+      'Row #', 'Status', 'Error Message', 'Email', 'Faculty Name', 'Designation', 'Department',
+      'Co-Applicants', 'Patent ID', 'Patent Title', 'Approval Type',
+      'Date of Approval', 'Document Link'
     ];
 
     // Add header row with styling
@@ -85,25 +84,16 @@ const BulkImport = ({ isOpen, onClose, onSuccess }) => {
         result.rowNumber,
         result.status === 'success' ? '✅ SUCCESS' : '❌ FAILED',
         result.error || '',
-        result.data['Publication Type'] || result.data['publicationType'] || '',
-        result.data['Main Author'] || result.data['mainAuthor'] || '',
-        result.data['Title'] || result.data['title'] || '',
         result.data['Email'] || result.data['email'] || '',
-        result.data['Phone'] || result.data['phone'] || '',
-        result.data['Dept'] || result.data['dept'] || '',
-        result.data['Coauthors'] || result.data['Co-Authors'] || result.data['coauthors'] || '',
-        result.data['Journal'] || result.data['journal'] || '',
-        result.data['Publisher'] || result.data['publisher'] || '',
-        result.data['Year'] || result.data['year'] || '',
-        result.data['Volume'] || result.data['vol'] || '',
-        result.data['Issue No'] || result.data['issueNo'] || '',
-        result.data['Pages'] || result.data['pages'] || '',
-        result.data['Indexation'] || result.data['indexation'] || '',
-        result.data['ISSN/ISBN No'] || result.data['ISSN No'] || result.data['issnNo'] || '',
-        result.data['Journal Link'] || result.data['journalLink'] || '',
-        result.data['UGC Approved'] || result.data['ugcApproved'] || '',
-        result.data['Impact Factor'] || result.data['impactFactor'] || '',
-        result.data['DOI Link'] || result.data['PDF URL'] || result.data['pdfUrl'] || ''
+        result.data['Faculty Name'] || result.data['facultyName'] || '',
+        result.data['Designation'] || result.data['designation'] || '',
+        result.data['Department'] || result.data['department'] || '',
+        result.data['Co-Applicants'] || result.data['coApplicants'] || '',
+        result.data['Patent ID'] || result.data['patentId'] || '',
+        result.data['Patent Title'] || result.data['patentTitle'] || '',
+        result.data['Approval Type'] || result.data['approvalType'] || '',
+        result.data['Date of Approval'] || result.data['dateOfApproval'] || '',
+        result.data['Document Link'] || result.data['documentLink'] || ''
       ]);
 
       // Color code the row
@@ -178,69 +168,19 @@ const BulkImport = ({ isOpen, onClose, onSuccess }) => {
           try {
             const rawEmail = row['Email'] || row['email'] || '';
             const email = String(rawEmail).trim();
-            const phone = String(row['Phone'] || row['phone'] || '').trim();
-            const year = row['Year'] || row['year'] || '';
 
-            // Simple phone validation - Indian mobile numbers only
-            if (phone) {
-              if (phone.length !== 10) {
-                throw new Error('Invalid phone number');
-              }
-
-              if (!/^\d+$/.test(phone)) {
-                throw new Error('Invalid phone number');
-              }
-
-              if (phone[0] !== '6' && phone[0] !== '7' && phone[0] !== '8' && phone[0] !== '9') {
-                throw new Error('Invalid phone number');
-              }
-            }
-
-            // Validate year
-            if (year) {
-              const yearNum = parseInt(year);
-              const currentYear = new Date().getFullYear();
-
-              if (isNaN(yearNum)) {
-                throw new Error('Invalid year: must be a valid number');
-              }
-              if (yearNum > currentYear) {
-                throw new Error(`Invalid year: cannot be greater than ${currentYear}`);
-              }
-              if (yearNum < 1900) {
-                throw new Error('Invalid year: must be 1900 or later');
-              }
-
-              // Validate pages field (only numbers and hyphens)
-              const pagesField = row['Pages'] || row['pages'] || '';
-              if (pagesField && String(pagesField).trim() !== '') {
-                const pagesStr = String(pagesField).trim();
-                if (!/^[0-9\-]+$/.test(pagesStr)) {
-                  throw new Error('Invalid pages format: only numbers and hyphens allowed (e.g., 100-112)');
-                }
-              }
-            }
 
             const payload = {
-              publicationType: row['Publication Type'] || row['publicationType'] || '',
-              mainAuthor: row['Main Author'] || row['mainAuthor'] || '',
-              title: row['Title'] || row['title'] || '',
               email: email,
-              phone: phone,
-              dept: row['Dept'] || row['dept'] || '',
-              coauthors: row['Coauthors'] || row['Co-Authors'] || row['coauthors'] || '',
-              journal: row['Journal'] || row['journal'] || '',
-              publisher: row['Publisher'] || row['publisher'] || '',
-              year: year,
-              vol: row['Volume'] || row['vol'] || '',
-              issueNo: row['Issue No'] || row['issueNo'] || '',
-              pages: row['Pages'] || row['pages'] || '',
-              indexation: row['Indexation'] || row['indexation'] || '',
-              issnNo: row['ISSN/ISBN No'] || row['ISSN No'] || row['issnNo'] || '',
-              journalLink: row['Journal Link'] || row['journalLink'] || '',
-              ugcApproved: row['UGC Approved'] || row['ugcApproved'] || '',
-              impactFactor: row['Impact Factor'] || row['impactFactor'] || '',
-              pdfUrl: row['DOI Link'] || row['PDF URL'] || row['pdfUrl'] || ''
+              facultyName: row['Faculty Name'] || row['facultyName'] || '',
+              designation: row['Designation'] || row['designation'] || '',
+              department: row['Department'] || row['department'] || '',
+              coApplicants: row['Co-Applicants'] || row['coApplicants'] || '',
+              patentId: row['Patent ID'] || row['patentId'] || '',
+              patentTitle: row['Patent Title'] || row['patentTitle'] || '',
+              approvalType: row['Approval Type'] || row['approvalType'] || '',
+              dateOfApproval: row['Date of Approval'] || row['dateOfApproval'] || '',
+              documentLink: row['Document Link'] || row['documentLink'] || ''
             };
 
             // Email domain validation
@@ -360,7 +300,7 @@ const BulkImport = ({ isOpen, onClose, onSuccess }) => {
                 <div className="p-2 bg-green-50 rounded-lg text-green-600">
                   <FileSpreadsheet size={20} />
                 </div>
-                Bulk Import Publications
+                Bulk Import Patents
               </h3>
               <button
                 onClick={onClose}
@@ -375,7 +315,7 @@ const BulkImport = ({ isOpen, onClose, onSuccess }) => {
 
               <div className="text-center space-y-4">
                 <p className="text-sm text-slate-500">
-                  Upload an Excel file (.xlsx) containing multiple publication records. Ensure column names match the standard format.
+                  Upload an Excel file (.xlsx) containing multiple patent records. Ensure column names match the standard format.
                 </p>
 
                 <input

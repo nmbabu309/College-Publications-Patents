@@ -46,7 +46,7 @@ const PublicationsTable = ({ showActions = false }) => {
       const response = await api.get("/form/formGet");
       setData(response.data);
     } catch (err) {
-      setError("Failed to load publications.");
+      setError("Failed to load patents.");
       console.error(err);
     } finally {
       setLoading(false);
@@ -99,24 +99,16 @@ const PublicationsTable = ({ showActions = false }) => {
   };
 
   const columns = [
-    { key: "mainAuthor", label: "Main Author", minWidth: "180px" },
-    { key: "publicationType", label: "Publication Type", minWidth: "180px" },
-    { key: "title", label: "Title", minWidth: "250px" },
+    { key: "facultyName", label: "Faculty Name", minWidth: "180px" },
     { key: "email", label: "Email", minWidth: "150px" },
-    { key: "dept", label: "Dept", minWidth: "100px" },
-    { key: "coauthors", label: "Co-Authors", minWidth: "200px" },
-    { key: "journal", label: "Journal", minWidth: "200px" },
-    { key: "publisher", label: "Publisher", minWidth: "180px" },
-    { key: "year", label: "Year", minWidth: "80px" },
-    { key: "vol", label: "Vol", minWidth: "60px" },
-    { key: "issueNo", label: "Issue", minWidth: "60px" },
-    { key: "pages", label: "Pages", minWidth: "100px" },
-    { key: "indexation", label: "Index", minWidth: "120px" },
-    { key: "issnNo", label: "ISSN/ISBN", minWidth: "120px" },
-    { key: "journalLink", label: "Journal Link", isLink: true, minWidth: "120px" },
-    { key: "ugcApproved", label: "UGC", minWidth: "80px" },
-    { key: "impactFactor", label: "Impact", minWidth: "80px" },
-    { key: "pdfUrl", label: "DOI Link", isLink: true, minWidth: "100px" },
+    { key: "designation", label: "Designation", minWidth: "150px" },
+    { key: "department", label: "Department", minWidth: "120px" },
+    { key: "coApplicants", label: "Co-Applicants", minWidth: "200px" },
+    { key: "patentId", label: "Patent ID", minWidth: "140px" },
+    { key: "patentTitle", label: "Patent Title", minWidth: "250px" },
+    { key: "approvalType", label: "Approval Type", minWidth: "130px" },
+    { key: "dateOfApproval", label: "Date", minWidth: "120px" },
+    { key: "documentLink", label: "Document Link", isLink: true, minWidth: "140px" },
   ];
 
   const handleFilterChange = (key, value) => {
@@ -168,7 +160,7 @@ const PublicationsTable = ({ showActions = false }) => {
     return (
       <div className="flex flex-col items-center justify-center py-20">
         <Loader2 className="animate-spin text-primary mb-4" size={40} />
-        <p className="text-slate-500">Loading publications...</p>
+        <p className="text-slate-500">Loading patents...</p>
       </div>
     );
   }
@@ -306,7 +298,7 @@ const PublicationsTable = ({ showActions = false }) => {
                     colSpan={columns.length + 1}
                     className="p-8 text-center text-slate-500 italic"
                   >
-                    No publications found.
+                    No patents found.
                   </td>
                 </tr>
               )}
@@ -415,7 +407,7 @@ const PublicationsTable = ({ showActions = false }) => {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-slate-900">
-                    Delete Publication?
+                    Delete Patent?
                   </h3>
                   <p className="text-sm text-slate-500 mt-1">
                     This action cannot be undone.

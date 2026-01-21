@@ -14,20 +14,23 @@ app.use(helmet());
 app.use(compression());
 app.use(express.json());
 
-// Seed initial admin
-import { db } from "./db.js";
+// Seed initial admin - wait for DB to be ready first
+import { db, dbReady } from "./db.js";
 (async () => {
   try {
+    // Wait for database tables to be created first
+    await dbReady;
+
     const adminEmail = "ammanfawaz272@gmail.com";
     const [rows] = await db.query("SELECT 1 FROM admins WHERE EMAIL = ?", [adminEmail]);
     if (rows.length === 0) {
       await db.query("INSERT INTO admins (EMAIL) VALUES (?)", [adminEmail]);
-      console.log(`Seeded admin: ${adminEmail}`);
+      console.log(`✅ Seeded admin: ${adminEmail}`);
     } else {
-      console.log(`Admin exists: ${adminEmail}`);
+      console.log(`✅ Admin exists: ${adminEmail}`);
     }
   } catch (e) {
-    console.error("Failed to seed admin:", e);
+    console.error("❌ Failed to seed admin:", e);
   }
 })();
 

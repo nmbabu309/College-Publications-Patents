@@ -29,8 +29,8 @@ const EditPublicationModal = ({ isOpen, onClose, publication, onSuccess }) => {
                   <Edit size={20} className="text-indigo-600" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-slate-800 leading-tight">Edit Publication</h2>
-                  <p className="text-xs font-medium text-slate-500">Update the publication details</p>
+                  <h2 className="text-lg font-bold text-slate-800 leading-tight">Edit Patent</h2>
+                  <p className="text-xs font-medium text-slate-500">Update the patent details</p>
                 </div>
               </div>
               <button

@@ -103,9 +103,9 @@ router.post("/deleteAll", verifyToken, async (req, res) => {
     return res.status(403).json({ message: "Unauthorized" });
   }
   try {
-    await db.query("DELETE FROM publications");
-    await logAction(email, "DELETE_ALL", "Deleted all publications");
-    return res.status(200).json({ message: "All publications deleted" });
+    await db.query("DELETE FROM patents");
+    await logAction(email, "DELETE_ALL", "Deleted all patents");
+    return res.status(200).json({ message: "All patents deleted" });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ message: "Failed to delete all" });

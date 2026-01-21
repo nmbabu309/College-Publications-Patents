@@ -68,7 +68,7 @@ const Header = () => {
                 {/* Upload button */}
                 <Link to="/upload" className="btn btn-primary">
                   <Upload size={18} />
-                  Upload Publication
+                  Upload Patent
                 </Link>
 
                 {/* Logout button */}
@@ -128,7 +128,7 @@ const Header = () => {
                       className="flex items-center gap-3 w-full p-3 bg-indigo-50 text-primary rounded-lg font-medium"
                     >
                       <Upload size={20} />
-                      Upload Publication
+                      Upload Patent
                     </Link>
                     <button
                       onClick={handleLogout}

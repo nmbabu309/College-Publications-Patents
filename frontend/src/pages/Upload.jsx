@@ -33,7 +33,7 @@ const Upload = () => {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", "publications_template.xlsx");
+      link.setAttribute("download", "patents_template.xlsx");
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -67,7 +67,7 @@ const Upload = () => {
             <div className="bg-white p-6 rounded-2xl shadow-lg border border-slate-200">
               <h2 className="text-xl font-bold font-heading mb-6 text-primary flex items-center gap-2">
                 <UploadIcon size={24} />
-                Add New Publication
+                Add New Patent
               </h2>
               <UploadForm onSuccess={handleSuccess} />
             </div>

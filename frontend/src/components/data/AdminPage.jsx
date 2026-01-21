@@ -190,7 +190,7 @@ const AdminPage = () => {
                                 {isAdding ? "Adding..." : "Add Admin"}
                             </button>
                             <p className="text-xs text-slate-400 mt-2">
-                                The new admin will have full access to manage publications and other admins.
+                                The new admin will have full access to manage patents and other admins.
                             </p>
                         </form>
                     </div>
@@ -275,9 +275,9 @@ const AdminPage = () => {
                                                 <tr key={log.id} className="hover:bg-slate-50/50">
                                                     <td className="px-4 py-3">
                                                         <span className={`inline-flex px-2 py-0.5 rounded textxs font-medium ${log.action === 'DELETE' || log.action === 'DELETE_ALL' ? 'bg-red-50 text-red-700' :
-                                                                log.action === 'CREATE' ? 'bg-emerald-50 text-emerald-700' :
-                                                                    log.action === 'UPDATE' || log.action === 'BATCH_UPDATE' ? 'bg-amber-50 text-amber-700' :
-                                                                        'bg-indigo-50 text-indigo-700'
+                                                            log.action === 'CREATE' ? 'bg-emerald-50 text-emerald-700' :
+                                                                log.action === 'UPDATE' || log.action === 'BATCH_UPDATE' ? 'bg-amber-50 text-amber-700' :
+                                                                    'bg-indigo-50 text-indigo-700'
                                                             }`}>
                                                             {log.action}
                                                         </span>
@@ -323,9 +323,9 @@ const AdminPage = () => {
                         </div>
                         <div className="p-4 bg-red-50 rounded-xl border border-red-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                             <div>
-                                <h3 className="font-semibold text-red-900">Delete All Publications</h3>
+                                <h3 className="font-semibold text-red-900">Delete All Patents</h3>
                                 <p className="text-sm text-red-700/80 mt-1">
-                                    This action cannot be undone. It will permanently delete all {1000}+ publication entries from the database.
+                                    This action cannot be undone. It will permanently delete all {1000}+ patent entries from the database.
                                 </p>
                             </div>
                             <button
