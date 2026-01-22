@@ -282,6 +282,7 @@ const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup =
                                 <option value="IT">IT</option>
                                 <option value="AIML">AIML</option>
                                 <option value="CSD">CSD</option>
+                                <option value="CSM">CSM</option>
                                 <option value="FED">FED</option>
                                 <option value="MBA">MBA</option>
                             </select>

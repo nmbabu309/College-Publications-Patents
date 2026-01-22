@@ -119,6 +119,38 @@ router.post("/formEntry", verifyToken, async (req, res) => {
       return res.status(409).json({ message: "Duplicate entry: You have already submitted this patent." });
     }
 
+    // Check for exact duplicate (all fields match for same user)
+    const [exactDuplicate] = await db.query(
+      `SELECT 1 FROM patents WHERE 
+        email = ? AND 
+        facultyName = ? AND 
+        designation = ? AND 
+        department = ? AND 
+        COALESCE(coApplicants, '') = ? AND 
+        patentId = ? AND 
+        patentTitle = ? AND 
+        approvalType = ? AND 
+        dateOfApproval = ? AND 
+        COALESCE(documentLink, '') = ? AND
+        COALESCE(authors, '') = ?`,
+      [
+        email,
+        facultyName,
+        designation,
+        department,
+        coApplicants || '',
+        patentId,
+        patentTitle,
+        approvalType,
+        formatDateForMySQL(dateOfApproval),
+        documentLink || '',
+        authors || ''
+      ]
+    );
+    if (exactDuplicate.length > 0) {
+      return res.status(409).json({ message: "Exact duplicate entry detected. An identical entry with all the same information already exists." });
+    }
+
     await db.query(
       `INSERT INTO patents 
   (email, facultyName, designation, department, coApplicants, patentId, patentTitle, approvalType, dateOfApproval, documentLink, authors)
@@ -516,20 +548,20 @@ router.get("/downloadTemplate", async (req, res) => {
     titleRow.getCell(1).alignment = { vertical: "middle", horizontal: "center" };
     titleRow.height = 30;
 
-    // 2. Define Headers & Widths manually
+    // 2. Define Headers & Widths manually with helpful hints
     const columns = [
-      { header: "ID", width: 10 },
-      { header: "Email", width: 30 },
-      { header: "Faculty Name", width: 25 },
-      { header: "Designation", width: 25 },
-      { header: "Department", width: 20 },
-      { header: "Co-Applicants", width: 30 },
-      { header: "Patent ID", width: 20 },
-      { header: "Patent Title", width: 40 },
-      { header: "Approval Type", width: 20 },
-      { header: "Date of Approval", width: 20 },
-      { header: "Document Link", width: 40 },
-      { header: "Authors", width: 25 },
+      { header: "ID (Auto-generated, leave empty)", width: 10 },
+      { header: "Email (faculty@domain.com)", width: 35 },
+      { header: "Faculty Name (Dr. John Doe)", width: 30 },
+      { header: "Designation (Professor/Associate Professor/etc)", width: 40 },
+      { header: "Department (CSE/ECE/EEE/MECH/CIVIL/IT/AIML/CSD/CSM/FED/MBA)", width: 60 },
+      { header: "Co-Applicants (Name1, Name2, Name3)", width: 35 },
+      { header: "Authors (1st Author/2nd Author/3rd Author/4th Author/5th Author/Others)", width: 60 },
+      { header: "Patent ID (US1234567)", width: 25 },
+      { header: "Patent Title", width: 45 },
+      { header: "Approval Type (Granted or Published)", width: 35 },
+      { header: "Date of Approval (YYYY-MM-DD or DD/MM/YYYY)", width: 40 },
+      { header: "Document Link (https://...)", width: 45 },
     ];
 
     // Set widths

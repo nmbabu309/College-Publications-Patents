@@ -200,6 +200,12 @@ const BulkImport = ({ isOpen, onClose, onSuccess }) => {
               throw new Error(getEmailDomainError());
             }
 
+            // Validate department against allowed values
+            const allowedDepartments = ['CSE', 'ECE', 'EEE', 'MECH', 'CIVIL', 'IT', 'AIML', 'CSD', 'CSM', 'FED', 'MBA'];
+            if (payload.department && !allowedDepartments.includes(payload.department.trim())) {
+              throw new Error(`Invalid department. Must be one of: ${allowedDepartments.join(', ')}`);
+            }
+
             await api.post('/form/formEntry', payload);
             successCount++;
 

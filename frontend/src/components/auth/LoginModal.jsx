@@ -99,7 +99,8 @@ const LoginModal = ({ isOpen, onClose }) => {
               <div className="relative z-10">
                 <button
                   onClick={onClose}
-                  className="absolute -top-4 -right-4 p-2 text-white/70 hover:text-white hover:bg-white/20 rounded-full transition-colors"
+                  className="absolute -top-4 -right-4 p-2 text-white/70 hover:text-white hover:bg-white/30 hover:scale-110 rounded-full transition-all duration-200 hover:shadow-lg hover:shadow-white/20"
+                  title="Close"
                 >
                   <X size={20} />
                 </button>
@@ -151,7 +152,7 @@ const LoginModal = ({ isOpen, onClose }) => {
                   <button
                     type="button"
                     onClick={onClose}
-                    className="w-full text-center text-sm text-[--text-secondary] hover:text-primary mt-2 transition-colors"
+                    className="w-full text-center text-sm text-slate-500 hover:text-indigo-600 hover:bg-slate-50 py-2 rounded-lg mt-2 transition-all duration-200 font-medium"
                   >
                     Close
                   </button>
@@ -190,14 +191,14 @@ const LoginModal = ({ isOpen, onClose }) => {
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="w-full text-center text-sm text-[--text-secondary] hover:text-[--primary] transition-colors"
+                    className="w-full text-center text-sm text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 py-2 rounded-lg transition-all duration-200 font-medium hover:font-semibold"
                   >
                     Change email
                   </button>
                   <button
                     type="button"
                     onClick={onClose}
-                    className="w-full text-center text-sm text-[--text-secondary] hover:text-primary mt-2 transition-colors"
+                    className="w-full text-center text-sm text-slate-500 hover:text-indigo-600 hover:bg-slate-50 py-2 rounded-lg mt-2 transition-all duration-200 font-medium"
                   >
                     Close
                   </button>
