@@ -7,44 +7,36 @@ This application is a **Faculty Publication Management System** designed to trac
 ### Tech Stack
 -   **Frontend**: React (Vite), TailwindCSS, Framer Motion, Axios.
 -   **Backend**: Node.js, Express.js.
--   **Database**: SQLite (via `better-sqlite3`).
+-   **Database**: MySQL (via `mysql2`).
 -   **Authentication**: Custom Email + OTP (One-Time Password) system with JWT (JSON Web Tokens).
 
 ### High-Level Architecture
 1.  **Client (Frontend)**: A React Single Page Application (SPA) that acts as the user interface. It sends HTTP requests to the backend API.
 2.  **Server (Backend)**: An Express.js server that handles API requests, enforces authentication, and interacts with the database.
-3.  **Database**: A local file-based SQLite database (`nri_portal.db`) that stores all application data.
+3.  **Database**: A MySQL database (`patent_portal`) that stores all application data.
 
 ---
 
 ## 2. Database Schema
 
-The application uses a relational SQLite database with three main tables.
+The application uses a relational MySQL database with three main tables.
 
-### 2.1. `publications` Table
-Stores the details of every research paper or publication.
+### 2.1. `patents` Table
+Stores the details of every patent submission by faculty members.
 
 | Column | Type | Description |
 | :--- | :--- | :--- |
-| `id` | INTEGER | Primary Key, Auto-incremented unique ID. |
-| `mainAuthor` | TEXT | Name of the primary author. |
-| `title` | TEXT | **Unique**. Title of the publication. |
-| `email` | TEXT | Email of the author (used for ownership checks). |
-| `phone` | TEXT | Contact number. |
-| `dept` | TEXT | Department (e.g., CSE, ECE). |
-| `coauthors` | TEXT | Names of co-authors. |
-| `journal` | TEXT | Name of the journal. |
-| `publisher` | TEXT | Name of the publisher. |
-| `year` | INTEGER | Year of publication. |
-| `vol` | TEXT | Volume number. |
-| `issueNo` | TEXT | Issue number. |
-| `pages` | TEXT | Page numbers (e.g., "100-112"). |
-| `indexation` | TEXT | Indexing service (SCI, SCOPUS, etc.). |
-| `issnNo` | TEXT | ISSN number. |
-| `journalLink` | TEXT | URL to the journal's website. |
-| `ugcApproved` | TEXT | "Yes" or "No". |
-| `impactFactor` | TEXT | Impact factor score. |
-| `pdfUrl` | TEXT | Direct link to the paper/PDF. |
+| `id` | INT | Primary Key, Auto-incremented unique ID. |
+| `email` | TEXT | Email of the faculty member (used for ownership checks). |
+| `facultyName` | TEXT | Name of the faculty member. |
+| `designation` | TEXT | Faculty designation/title. |
+| `department` | TEXT | Department name. |
+| `coApplicants` | TEXT | Names of co-applicants. |
+| `patentId` | TEXT | **Unique** at application level. Patent identifier. |
+| `patentTitle` | TEXT | Title of the patent. |
+| `approvalType` | TEXT | Type of approval received. |
+| `dateOfApproval` | DATE | Date when the patent was approved. |
+| `documentLink` | TEXT | Direct link to the patent document. |
 
 ### 2.2. `admins` Table
 Stores the list of users who have administrative privileges.
@@ -110,14 +102,14 @@ This file initializes the server.
 *   **Server Start**: Listens on port `3000` (or `PORT` env) and binds to `0.0.0.0` (all network interfaces).
 
 ### 4.2. Database Connection: `db.js`
-Manages the SQLite connection.
+Manages the MySQL connection.
 
-*   **Initialization**: Opens `nri_portal.db`.
-*   **Optimization**: Sets PRAGMA settings (`WAL` mode, `NORMAL` synchronous) for better performance and concurrency.
-*   **Table Creation**: Automatically runs `CREATE TABLE IF NOT EXISTS` for `publications`, `admins`, and `audit_logs` ensures the DB is always ready.
+*   **Database Creation**: Automatically creates `patent_portal` database if it doesn't exist.
+*   **Connection Pooling**: Uses connection pool with limit of 50 connections for better performance.
+*   **Table Creation**: Automatically runs `CREATE TABLE IF NOT EXISTS` for `patents`, `admins`, and `audit_logs` ensuring the DB is always ready.
 
 ### 4.3. Form Routes: `routers/formHandling.js`
-Handles publication data entry, updates, and retrieval.
+Handles patent data entry, updates, and retrieval.
 
 #### Helper Functions
 *   **`isAdmin(email)`**:
@@ -167,10 +159,10 @@ Handles publication data entry, updates, and retrieval.
     *   **Output**: Success message or 403 Forbidden.
 
 5.  **GET `/form/formGet`**
-    *   **Purpose**: Retrieves all publications.
+    *   **Purpose**: Retrieves all patents.
     *   **Input**: None.
-    *   **Logic**: `SELECT * FROM publications`.
-    *   **Output**: JSON Array of text objects.
+    *   **Logic**: `SELECT * FROM patents`.
+    *   **Output**: JSON Array of patent objects.
 
 6.  **GET `/form/downloadExcel`**
     *   **Purpose**: Generates an Excel file of all data.
@@ -236,11 +228,11 @@ Centralized HTTP client configuration.
     3.  **Success**: Receives JWT token, stores it in Context/LocalStorage, and closes modal.
 
 #### C. Data Entry: `forms/UploadForm.jsx`
-*   **Purpose**: The main form for adding or editing publications.
-*   **Inputs**: Fields for Title, Author, Journal, Year, etc.
+*   **Purpose**: The main form for adding or editing patents.
+*   **Inputs**: Fields for Email, Faculty Name, Designation, Department, etc.
 *   **Logic**:
     *   **State**: Manages `formData` object.
-    *   **Dynamic Inputs**: "Indexation" dropdown allows "Other" to switch to a text input.
+    *   **Dynamic Inputs**: Dropdown fields and date pickers.
     *   **Submission**:
         *   If `initialData` exists -> **Edit Mode** (`PUT /form/formEntryUpdate`).
         *   Else -> **Create Mode** (`POST /form/formEntry`).
@@ -261,7 +253,7 @@ Centralized HTTP client configuration.
 
 1.  **User Login**: Frontend `LoginModal` -> Backend `/login` -> Generates Token.
 2.  **Data Submission**: Frontend `UploadForm` -> `axios` (with Token) -> Backend `/formEntry`.
-    *   Backend checks Token -> Validates Data -> Writes to `nri_portal.db` -> Logs action.
+    *   Backend checks Token -> Validates Data -> Writes to `patent_portal` database -> Logs action.
 3.  **Data Viewing**: Frontend `AdminPage` -> Backend `/admin/logs` -> Reads `audit_logs` table -> Displays in Table.
 
 This architecture ensures a clear separation of concerns, secure data handling via tokens, and a robust audit trail for all modification actions.

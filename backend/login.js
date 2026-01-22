@@ -13,8 +13,6 @@ router.post("/otpSend", async (req, res) => {
     email = email.toLowerCase();
 
     const otp = Math.floor(100000 + Math.random() * 900000);
-    // const otp = 0;
-    //console.log(otp);
     const otpstr = otp.toString();
     otpStore[email] = {
       code: otpstr,
@@ -96,17 +94,14 @@ router.post("/otpSend", async (req, res) => {
 </body>
 </html>
 `;
-    // Change:
-    // const finalHTMLContent = htmlContent.replace("{{OTP}}", otp);
-
-    // To this if you had multiple {{OTP}} placeholders:
     const finalHTMLContent = htmlContent.replace(/{{OTP}}/g, otp);
 
     await sendEmail(email, "OTP for NRI publications portal", finalHTMLContent);
-    console.log(otp);
+    // TODO PRODUCTION: Remove OTP logging before deployment
+    console.log("OTP sent to", email, "- OTP:", otp);
     res.status(200).json({ message: "OTP sent successfully!" });
   } catch (e) {
-    console.log(e);
+    console.error("Error sending OTP:", e);
     res.status(500).json({
       message: "error sending mail",
       error: e.message,
@@ -128,9 +123,8 @@ router.post("/otpVerify", async (req, res) => {
       .status(400)
       .json({ message: "OTP has expired. Request a new one." });
   }
-  // 3. Compare the codes
+  // Compare the codes
   if (otp === storedData.code) {
-    console.log("done");
     delete otpStore[email];
     const payload = {
       userEmail: email,
@@ -138,7 +132,6 @@ router.post("/otpVerify", async (req, res) => {
     const token = jwt.sign(payload, process.env.JWT_SECRET, {
       expiresIn: "30d",
     });
-    // console.log(token);
 
     // Log login action
     try {
@@ -151,7 +144,6 @@ router.post("/otpVerify", async (req, res) => {
       .status(200)
       .json({ message: "OTP verified successfully!", token: token });
   } else {
-    console.log(otpStore[email]);
     return res.status(401).json({ message: "Invalid OTP." });
   }
 });

@@ -9,10 +9,6 @@ const router = Router();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-//const adminEmails = ["ammanfawaz272@gmail.com"];
-
-//const isAdmin = (email) => adminEmails.includes(email);
-//const isAdmin = (email) => adminEmails.includes(email);
 const isAdmin = async (email) => {
   try {
     const [rows] = await db.query("select 1 from admins WHERE EMAIL = ?", [email]);
@@ -217,7 +213,7 @@ router.put("/formEntryBatchUpdate", verifyToken, async (req, res) => {
       .json({ message: "Batch update successful", count: updates.length });
   } catch (err) {
     await connection.rollback();
-    console.log(err);
+    console.error("Batch update error:", err);
     return res.status(500).json({ message: "Batch update failed" });
   } finally {
     connection.release();
@@ -279,7 +275,7 @@ router.put("/formEntryUpdate", verifyToken, async (req, res) => {
     await logAction(userEmail, "UPDATE", `Updated patent ID: ${id} - ${patentTitle}`);
     return res.status(200).json({ message: "Patent updated successfully" });
   } catch (e) {
-    console.log(e);
+    console.error("Update error:", e);
     return res.status(500).json({ message: "Internal server error" });
   }
 });
@@ -287,8 +283,6 @@ router.put("/formEntryUpdate", verifyToken, async (req, res) => {
 router.delete("/deleteEntry/:id", verifyToken, async (req, res) => {
   const { id } = req.params;
   const userEmail = req.user.userEmail;
-  // TODO DEPLOYMENT: Remove debug log
-  console.log(userEmail);
   try {
     // 1. Check ownership
     const [rows] = await db.query("SELECT email FROM patents WHERE id = ?", [id]);
@@ -321,10 +315,73 @@ router.delete("/deleteEntry/:id", verifyToken, async (req, res) => {
 
 router.get("/formGet", async (req, res) => {
   try {
-    const [rows] = await db.query("select * from patents");
-    return res.json(rows);
+    // Pagination parameters (optional - backwards compatible)
+    const pageParam = req.query.page;
+    const limitParam = req.query.limit;
+    const search = req.query.search || '';
+
+    const page = pageParam ? parseInt(pageParam, 10) : null;
+    const limit = limitParam ? parseInt(limitParam, 10) : null;
+
+    console.log('📊 /formGet called with params:', {
+      raw: { page: pageParam, limit: limitParam },
+      parsed: { page, limit },
+      hasValidParams: Boolean(page && limit && !isNaN(page) && !isNaN(limit))
+    });
+
+    // If pagination parameters provided, use paginated query
+    if (page && limit && !isNaN(page) && !isNaN(limit) && page > 0 && limit > 0) {
+      console.log('✅ Using pagination with page:', page, 'limit:', limit);
+      const offset = (page - 1) * limit;
+
+      // Build search condition
+      let searchCondition = '';
+      let searchParams = [];
+
+      if (search) {
+        searchCondition = `WHERE 
+          facultyName LIKE ? OR 
+          email LIKE ? OR 
+          department LIKE ? OR 
+          patentTitle LIKE ? OR 
+          patentId LIKE ?`;
+        const searchTerm = `%${search}%`;
+        searchParams = [searchTerm, searchTerm, searchTerm, searchTerm, searchTerm];
+      }
+
+      // Get total count
+      const [countResult] = await db.query(
+        `SELECT COUNT(*) as total FROM patents ${searchCondition}`,
+        searchParams
+      );
+      const total = countResult[0].total;
+
+      // Get paginated data
+      const [rows] = await db.query(
+        `SELECT * FROM patents ${searchCondition} ORDER BY id DESC LIMIT ? OFFSET ?`,
+        [...searchParams, limit, offset]
+      );
+
+      console.log(`✅ Returning ${rows.length} records out of ${total} total`);
+
+      return res.json({
+        data: rows,
+        pagination: {
+          total,
+          page,
+          limit,
+          totalPages: Math.ceil(total / limit)
+        }
+      });
+    } else {
+      console.log('⚠️ No pagination params, returning all records');
+      // Backwards compatible: return all data if no pagination params
+      const [rows] = await db.query("SELECT * FROM patents ORDER BY id DESC");
+      console.log(`⚠️ Returning all ${rows.length} records`);
+      return res.json(rows);
+    }
   } catch (e) {
-    console.error(e);
+    console.error("Error in /formGet:", e);
     return res.status(500).json({ message: "error reading database", error: e.message });
   }
 });
@@ -424,9 +481,8 @@ router.get("/downloadExcel", async (req, res) => {
     // Write workbook to response
     await workbook.xlsx.write(res);
     res.end();
-    console.log("done");
   } catch (err) {
-    console.log(err);
+    console.error("Excel generation error:", err);
     res.status(500).json({ message: "Failed to generate Excel file" });
   }
 });

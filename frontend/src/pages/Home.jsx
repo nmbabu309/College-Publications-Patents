@@ -13,6 +13,23 @@ const Home = () => {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
+  // Smooth scroll to patents section with header offset
+  const handleScrollToPatents = () => {
+    const patentsSection = document.getElementById('patents');
+    const header = document.querySelector('header');
+
+    if (patentsSection && header) {
+      const headerHeight = header.offsetHeight;
+      const elementPosition = patentsSection.getBoundingClientRect().top + window.pageYOffset;
+      const offsetPosition = elementPosition - headerHeight - 20; // 20px extra padding
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
+      });
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[--background]">
       <Header />
@@ -75,12 +92,12 @@ const Home = () => {
               transition={{ delay: 0.3 }}
               className="flex flex-wrap items-center justify-center gap-4 pt-4"
             >
-              <a
-                href="#patents"
+              <button
+                onClick={handleScrollToPatents}
                 className="btn bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-3.5 rounded-full shadow-lg shadow-indigo-900/50 hover:shadow-indigo-900/60 transition-all transform hover:-translate-y-0.5 text-base font-medium"
               >
                 View Patents
-              </a>
+              </button>
               <button
                 onClick={() => {
                   if (isAuthenticated) {

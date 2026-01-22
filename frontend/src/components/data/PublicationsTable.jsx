@@ -15,6 +15,7 @@ import api from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import EditPublicationModal from "../forms/EditPublicationModal";
+import LoadingSkeleton from "../common/LoadingSkeleton";
 
 const PublicationsTable = ({ showActions = false }) => {
   const [data, setData] = useState([]);
@@ -24,9 +25,11 @@ const PublicationsTable = ({ showActions = false }) => {
   const { user, isAuthenticated, isAdmin } = useAuth();
   const navigate = useNavigate();
 
-  // Pagination state
+  // Pagination state (server-side)
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
 
   // Deletion state
@@ -38,13 +41,36 @@ const PublicationsTable = ({ showActions = false }) => {
 
   useEffect(() => {
     fetchData();
-  }, [isAuthenticated, isAdmin]);
+  }, [isAuthenticated, isAdmin, currentPage, itemsPerPage]);
 
   const fetchData = async () => {
     try {
       setLoading(true);
-      const response = await api.get("/form/formGet");
-      setData(response.data);
+      console.log('Fetching with pagination:', { page: currentPage, limit: itemsPerPage });
+
+      // Use server-side pagination
+      const response = await api.get("/form/formGet", {
+        params: {
+          page: currentPage,
+          limit: itemsPerPage
+        }
+      });
+
+      console.log('API Response:', response.data);
+
+      // Handle paginated response
+      if (response.data.data) {
+        console.log('Using paginated response, records:', response.data.data.length);
+        setData(response.data.data);
+        setTotalRecords(response.data.pagination.total);
+        setTotalPages(response.data.pagination.totalPages);
+      } else {
+        console.log('Using non-paginated response, records:', response.data.length);
+        // Backwards compatible: handle non-paginated response
+        setData(response.data);
+        setTotalRecords(response.data.length);
+        setTotalPages(Math.ceil(response.data.length / itemsPerPage));
+      }
     } catch (err) {
       setError("Failed to load patents.");
       console.error(err);
@@ -119,6 +145,7 @@ const PublicationsTable = ({ showActions = false }) => {
     setCurrentPage(1); // Reset to first page on filter change
   };
 
+  // Client-side filtering (on current page data)
   const filteredData = useMemo(() => {
     return data.filter((item) => {
       return Object.entries(filters).every(([key, searchTerm]) => {
@@ -129,6 +156,7 @@ const PublicationsTable = ({ showActions = false }) => {
     });
   }, [data, filters]);
 
+  // Client-side sorting (on current page data)
   const sortedData = useMemo(() => {
     let sortableItems = [...filteredData];
     if (sortConfig.key !== null) {
@@ -148,21 +176,13 @@ const PublicationsTable = ({ showActions = false }) => {
     return sortableItems;
   }, [filteredData, sortConfig]);
 
-  // Pagination Logic
-  const indexOfLastItem = currentPage * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = sortedData.slice(indexOfFirstItem, indexOfLastItem);
-  const totalPages = Math.ceil(sortedData.length / itemsPerPage);
+  // Use sorted data directly (already paginated from server)
+  const currentItems = sortedData;
 
   const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-20">
-        <Loader2 className="animate-spin text-primary mb-4" size={40} />
-        <p className="text-slate-500">Loading patents...</p>
-      </div>
-    );
+    return <LoadingSkeleton rows={itemsPerPage} />;
   }
 
   if (error) {
@@ -325,7 +345,7 @@ const PublicationsTable = ({ showActions = false }) => {
               </select>
             </div>
             <span>
-              Showing {indexOfFirstItem + 1}-{Math.min(indexOfLastItem, filteredData.length)} of {filteredData.length} records
+              Showing {((currentPage - 1) * itemsPerPage) + 1}-{Math.min(currentPage * itemsPerPage, totalRecords)} of {totalRecords} records
             </span>
           </div>
 

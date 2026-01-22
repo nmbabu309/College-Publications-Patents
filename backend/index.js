@@ -51,12 +51,6 @@ const corsOptions = {
     // Allow configured frontend URL (production)
     if (origin === process.env.FRONTEND_URL) return callback(null, true);
 
-    // TODO DEPLOYMENT: Remove this before production! Security risk!
-    // Allow ngrok URLs (for remote testing)
-    if (origin.includes('.ngrok-free.dev') || origin.includes('.ngrok.io')) {
-      return callback(null, true);
-    }
-
     // Reject all others
     callback(new Error('Not allowed by CORS'));
   },
