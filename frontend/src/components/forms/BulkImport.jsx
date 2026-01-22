@@ -64,7 +64,7 @@ const BulkImport = ({ isOpen, onClose, onSuccess }) => {
     // Define headers
     const headers = [
       'Row #', 'Status', 'Error Message', 'Email', 'Faculty Name', 'Designation', 'Department',
-      'Co-Applicants', 'Patent ID', 'Patent Title', 'Approval Type',
+      'Co-Applicants', 'Authors', 'Patent ID', 'Patent Title', 'Approval Type',
       'Date of Approval', 'Document Link'
     ];
 
@@ -89,6 +89,7 @@ const BulkImport = ({ isOpen, onClose, onSuccess }) => {
         result.data['Designation'] || result.data['designation'] || '',
         result.data['Department'] || result.data['department'] || '',
         result.data['Co-Applicants'] || result.data['coApplicants'] || '',
+        result.data['Authors'] || result.data['authors'] || '',
         result.data['Patent ID'] || result.data['patentId'] || '',
         result.data['Patent Title'] || result.data['patentTitle'] || '',
         result.data['Approval Type'] || result.data['approvalType'] || '',
@@ -176,6 +177,7 @@ const BulkImport = ({ isOpen, onClose, onSuccess }) => {
               designation: row['Designation'] || row['designation'] || '',
               department: row['Department'] || row['department'] || '',
               coApplicants: row['Co-Applicants'] || row['coApplicants'] || '',
+              authors: row['Authors'] || row['authors'] || '',
               patentId: row['Patent ID'] || row['patentId'] || '',
               patentTitle: row['Patent Title'] || row['patentTitle'] || '',
               approvalType: row['Approval Type'] || row['approvalType'] || '',

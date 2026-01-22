@@ -130,6 +130,7 @@ const PublicationsTable = ({ showActions = false }) => {
     { key: "designation", label: "Designation", minWidth: "150px" },
     { key: "department", label: "Department", minWidth: "120px" },
     { key: "coApplicants", label: "Co-Applicants", minWidth: "200px" },
+    { key: "authors", label: "Author Position", minWidth: "150px" },
     { key: "patentId", label: "Patent ID", minWidth: "140px" },
     { key: "patentTitle", label: "Patent Title", minWidth: "250px" },
     { key: "approvalType", label: "Approval Type", minWidth: "130px" },

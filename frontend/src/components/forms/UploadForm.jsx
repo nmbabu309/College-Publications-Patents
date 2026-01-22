@@ -21,11 +21,14 @@ const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup =
         patentTitle: '',
         approvalType: '',
         dateOfApproval: '',
-        documentLink: ''
+        documentLink: '',
+        authors: '',
+        customRole: ''
     };
 
     const [formData, setFormData] = useState(initialForm);
     const [showOtherDesignation, setShowOtherDesignation] = useState(false);
+    const [showOtherAuthors, setShowOtherAuthors] = useState(false);
     const [validationErrors, setValidationErrors] = useState({ email: '' });
     const [showSuccessPopup, setShowSuccessPopup] = useState(false);
 
@@ -45,6 +48,12 @@ const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup =
                 setShowOtherDesignation(true);
                 setFormData(prev => ({ ...prev, customDesignation: initialData.designation, designation: 'Other' }));
             }
+            // Check if authors is a custom role (not in predefined list)
+            const standardAuthors = ['1st Author', '2nd Author', '3rd Author', '4th Author', '5th Author', ''];
+            if (initialData.authors && !standardAuthors.includes(initialData.authors)) {
+                setShowOtherAuthors(true);
+                setFormData(prev => ({ ...prev, customRole: initialData.authors, authors: 'Others' }));
+            }
         }
     }, [initialData]);
 
@@ -59,6 +68,18 @@ const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup =
             } else {
                 setShowOtherDesignation(false);
                 setFormData(prev => ({ ...prev, designation: value, customDesignation: '' }));
+                return;
+            }
+        }
+
+        if (name === 'authors') {
+            if (value === 'Others') {
+                setShowOtherAuthors(true);
+                setFormData(prev => ({ ...prev, authors: 'Others', customRole: '' }));
+                return;
+            } else {
+                setShowOtherAuthors(false);
+                setFormData(prev => ({ ...prev, authors: value, customRole: '' }));
                 return;
             }
         }
@@ -89,10 +110,11 @@ const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup =
         }
 
         try {
-            // Use customDesignation if "Other" is selected
+            // Use customDesignation if "Other" is selected, and customRole if "Others" is selected for authors
             const submitData = {
                 ...formData,
-                designation: showOtherDesignation ? formData.customDesignation : formData.designation
+                designation: showOtherDesignation ? formData.customDesignation : formData.designation,
+                authors: showOtherAuthors ? formData.customRole : formData.authors
             };
 
             if (initialData) {
@@ -103,6 +125,7 @@ const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup =
                 setMsg({ type: 'success', text: 'Patent submitted successfully!' });
                 setFormData(initialForm);
                 setShowOtherDesignation(false);
+                setShowOtherAuthors(false);
             }
 
             if (!hideSuccessPopup) {
@@ -277,6 +300,48 @@ const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup =
                             className={inputClass}
                             placeholder="John Smith, Jane Doe, Bob Johnson (separate with commas)"
                         />
+                    </div>
+
+                    <div>
+                        <label className={labelClass}>
+                            <Award size={16} className="text-indigo-500" />
+                            Author Position *
+                        </label>
+                        <select
+                            required
+                            name="authors"
+                            value={showOtherAuthors ? 'Others' : (formData.authors || '')}
+                            onChange={handleChange}
+                            className={inputClass}
+                        >
+                            <option value="">Select Author Position</option>
+                            <option value="1st Author">1st Author</option>
+                            <option value="2nd Author">2nd Author</option>
+                            <option value="3rd Author">3rd Author</option>
+                            <option value="4th Author">4th Author</option>
+                            <option value="5th Author">5th Author</option>
+                            <option value="Others">Others</option>
+                        </select>
+
+                        <AnimatePresence>
+                            {showOtherAuthors && (
+                                <motion.div
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: 'auto' }}
+                                    exit={{ opacity: 0, height: 0 }}
+                                    className="mt-2"
+                                >
+                                    <input
+                                        required={showOtherAuthors}
+                                        name="customRole"
+                                        value={formData.customRole || ''}
+                                        onChange={handleChange}
+                                        className={inputClass}
+                                        placeholder="e.g., Research Contributor, Technical Advisor"
+                                    />
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
                     </div>
                 </div>
             </div>

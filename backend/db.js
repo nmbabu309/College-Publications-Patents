@@ -53,7 +53,8 @@ const initDb = async () => {
                 patentTitle TEXT,
                 approvalType TEXT,
                 dateOfApproval DATE,
-                documentLink TEXT
+                documentLink TEXT,
+                authors TEXT
             )
         `);
 

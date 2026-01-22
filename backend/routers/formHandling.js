@@ -105,20 +105,24 @@ router.post("/formEntry", verifyToken, async (req, res) => {
     approvalType,
     dateOfApproval,
     documentLink,
+    authors,
   } = req.body;
 
 
   try {
-    // Check for duplicate patent ID
-    const [existingRows] = await db.query("SELECT 1 FROM patents WHERE patentId = ?", [patentId]);
+    // Check for duplicate combination of patentId + email (same person, same patent)
+    const [existingRows] = await db.query(
+      "SELECT 1 FROM patents WHERE patentId = ? AND email = ?",
+      [patentId, email]
+    );
     if (existingRows.length > 0) {
-      return res.status(409).json({ message: "Duplicate entry: Patent with this ID already exists." });
+      return res.status(409).json({ message: "Duplicate entry: You have already submitted this patent." });
     }
 
     await db.query(
       `INSERT INTO patents 
-  (email, facultyName, designation, department, coApplicants, patentId, patentTitle, approvalType, dateOfApproval, documentLink)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  (email, facultyName, designation, department, coApplicants, patentId, patentTitle, approvalType, dateOfApproval, documentLink, authors)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         email,
         facultyName,
@@ -129,7 +133,8 @@ router.post("/formEntry", verifyToken, async (req, res) => {
         patentTitle,
         approvalType,
         formatDateForMySQL(dateOfApproval),
-        documentLink
+        documentLink,
+        authors
       ]
     );
 
@@ -185,7 +190,8 @@ router.put("/formEntryBatchUpdate", verifyToken, async (req, res) => {
         patentTitle = COALESCE(?, patentTitle),
         approvalType = COALESCE(?, approvalType),
         dateOfApproval = COALESCE(?, dateOfApproval),
-        documentLink = COALESCE(?, documentLink)
+        documentLink = COALESCE(?, documentLink),
+        authors = COALESCE(?, authors)
       WHERE id = ?
     `;
 
@@ -201,6 +207,7 @@ router.put("/formEntryBatchUpdate", verifyToken, async (req, res) => {
         row.approvalType ?? null,
         formatDateForMySQL(row.dateOfApproval ?? null),
         row.documentLink ?? null,
+        row.authors ?? null,
         row.id
       ]);
     }
@@ -233,6 +240,7 @@ router.put("/formEntryUpdate", verifyToken, async (req, res) => {
     approvalType,
     dateOfApproval,
     documentLink,
+    authors,
   } = req.body;
 
   const userEmail = req.user.userEmail;
@@ -255,7 +263,7 @@ router.put("/formEntryUpdate", verifyToken, async (req, res) => {
 
     await db.query(
       `UPDATE patents 
-      SET email = ?, facultyName = ?, designation = ?, department = ?, coApplicants = ?, patentId = ?, patentTitle = ?, approvalType = ?, dateOfApproval = ?, documentLink = ?
+      SET email = ?, facultyName = ?, designation = ?, department = ?, coApplicants = ?, patentId = ?, patentTitle = ?, approvalType = ?, dateOfApproval = ?, documentLink = ?, authors = ?
       WHERE id = ?`,
       [
         email,
@@ -268,6 +276,7 @@ router.put("/formEntryUpdate", verifyToken, async (req, res) => {
         approvalType,
         formatDateForMySQL(dateOfApproval),
         documentLink,
+        authors,
         id
       ]
     );
@@ -396,7 +405,7 @@ router.get("/downloadExcel", async (req, res) => {
     const worksheet = workbook.addWorksheet("Patents");
 
     // 1. Add Title Row
-    worksheet.mergeCells("A1:K1");
+    worksheet.mergeCells("A1:L1");
     const titleRow = worksheet.getRow(1);
     titleRow.getCell(1).value = "FACULTY PATENTS";
     titleRow.getCell(1).font = {
@@ -421,6 +430,7 @@ router.get("/downloadExcel", async (req, res) => {
       { header: "Approval Type", key: "approvalType", width: 20 },
       { header: "Date of Approval", key: "dateOfApproval", width: 20 },
       { header: "Document Link", key: "documentLink", width: 40 },
+      { header: "Authors", key: "authors", width: 25 },
     ];
 
     // Set widths
@@ -494,7 +504,7 @@ router.get("/downloadTemplate", async (req, res) => {
     const worksheet = workbook.addWorksheet("Patents");
 
     // 1. Add Title Row
-    worksheet.mergeCells("A1:K1");
+    worksheet.mergeCells("A1:L1");
     const titleRow = worksheet.getRow(1);
     titleRow.getCell(1).value = "FACULTY PATENTS";
     titleRow.getCell(1).font = {
@@ -519,6 +529,7 @@ router.get("/downloadTemplate", async (req, res) => {
       { header: "Approval Type", width: 20 },
       { header: "Date of Approval", width: 20 },
       { header: "Document Link", width: 40 },
+      { header: "Authors", width: 25 },
     ];
 
     // Set widths
