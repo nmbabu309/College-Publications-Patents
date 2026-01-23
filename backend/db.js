@@ -32,7 +32,7 @@ export const db = mysql.createPool({
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME || 'patent_portal',
     waitForConnections: true,
-    connectionLimit: 50,
+    connectionLimit: 100,
     queueLimit: 0
 });
 
