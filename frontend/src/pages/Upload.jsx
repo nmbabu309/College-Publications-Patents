@@ -48,7 +48,7 @@ const Upload = () => {
     <div className="min-h-screen flex flex-col bg-[--background]">
       <Header />
 
-      <main className="flex-grow container mx-auto px-4 py-6 md:py-8 space-y-8">
+      <main className="flex-grow container mx-auto px-4 py-4 md:py-6 space-y-6">
         {/* Back to Home Button */}
         <div>
           <button
@@ -61,11 +61,11 @@ const Upload = () => {
         </div>
 
         {/* Top Section: Form and Actions */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left: Upload Form */}
           <div className="lg:col-span-2">
-            <div className="bg-white p-6 rounded-2xl shadow-lg border border-slate-200">
-              <h2 className="text-xl font-bold font-heading mb-6 text-primary flex items-center gap-2">
+            <div className="bg-white p-5 rounded-2xl shadow-lg border border-slate-200">
+              <h2 className="text-xl font-bold font-heading mb-4 text-primary flex items-center gap-2">
                 <UploadIcon size={24} />
                 Add New Patent
               </h2>
@@ -75,7 +75,7 @@ const Upload = () => {
 
           {/* Right: Quick Actions */}
           <div className="flex flex-col gap-4">
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
               <h3 className="font-semibold text-slate-900 mb-4">
                 Quick Actions
               </h3>

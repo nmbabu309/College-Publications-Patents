@@ -18,19 +18,20 @@ const LoadingSpinner = ({ size = 'md', text = '', className = '' }) => {
     return (
         <div className={`flex flex-col items-center justify-center gap-3 ${className}`}>
             <motion.div
-                className={`${sizeClasses[size]} border-indigo-200 border-t-indigo-600 rounded-full`}
+                className={`${sizeClasses[size]} border-primary-200 border-t-primary-600 rounded-full`}
                 animate={{ rotate: 360 }}
                 transition={{
-                    duration: 1,
+                    duration: 0.8,
                     repeat: Infinity,
                     ease: 'linear'
                 }}
             />
             {text && (
                 <motion.p
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className={`${textSizes[size]} text-slate-600 font-medium`}
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.2 }}
+                    className={`${textSizes[size]} text-gray-600 font-medium`}
                 >
                     {text}
                 </motion.p>

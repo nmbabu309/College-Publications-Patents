@@ -119,11 +119,11 @@ const AdminPage = () => {
     return (
         <>
             <Header />
-            <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
-                <div className="max-w-4xl mx-auto space-y-6">
+            <div className="min-h-screen bg-slate-50 py-4 md:py-6 px-4 sm:px-6 lg:px-8">
+                <div className="max-w-4xl mx-auto space-y-5">
 
                     {/* Header Section */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-4">
                                 <div className="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600">
@@ -169,7 +169,7 @@ const AdminPage = () => {
                     <div className="grid gap-6 md:grid-cols-2">
 
                         {/* Add Admin Form */}
-                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 md:col-span-1 h-fit">
+                        <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 md:col-span-1 h-fit">
                             <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
                                 <Plus size={20} className="text-indigo-500" /> Add New Admin
                             </h2>
@@ -199,7 +199,7 @@ const AdminPage = () => {
                         </div>
 
                         {/* Admin List */}
-                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 md:col-span-1">
+                        <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 md:col-span-1">
                             <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
                                 <User size={20} className="text-indigo-500" /> Current Admins
                             </h2>
@@ -244,7 +244,7 @@ const AdminPage = () => {
 
 
                         {/* Audit Logs */}
-                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 md:col-span-2">
+                        <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 md:col-span-2">
                             <div className="flex items-center justify-between mb-6">
                                 <div className="flex items-center gap-2">
                                     <Shield size={20} className="text-indigo-500" />
@@ -319,7 +319,7 @@ const AdminPage = () => {
                             </div>
                         </div>
                         {/* Danger Zone */}
-                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-red-100 md:col-span-2">
+                        <div className="bg-white p-5 rounded-2xl shadow-sm border border-red-100 md:col-span-2">
                             <div className="flex items-center gap-3 mb-4 text-red-600">
                                 <AlertCircle size={24} />
                                 <h2 className="text-lg font-bold">Danger Zone</h2>

@@ -195,22 +195,22 @@ const PublicationsTable = ({ showActions = false }) => {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-full"
+        className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden flex flex-col h-full"
       >
         <div className="overflow-x-auto flex-1">
           <table className="w-full text-sm text-left">
-            <thead className="bg-slate-50/80 text-slate-800 font-bold uppercase tracking-wider text-xs border-b border-slate-200 sticky top-0 z-10 shadow-sm backdrop-blur-sm">
+            <thead className="bg-gradient-to-r from-gray-50 to-gray-100 text-gray-800 font-bold uppercase tracking-wider text-xs border-b border-gray-200 sticky top-0 z-10 shadow-md backdrop-blur-sm">
               <tr>
                 {columns.map((col) => (
                   <th
                     key={col.key}
-                    className="px-4 py-3 align-top bg-slate-50/50 hover:bg-slate-200/60 hover:text-indigo-700 cursor-pointer transition-colors group select-none border-r border-slate-200 last:border-r-0"
+                    className="px-4 py-3 align-top bg-gray-50/50 hover:bg-primary-50 hover:text-primary-700 cursor-pointer transition-all duration-200 group select-none border-r border-gray-200 last:border-r-0"
                     style={{ minWidth: col.minWidth }}
                     onClick={() => requestSort(col.key)}
                   >
                     <div className="flex items-center gap-1 mb-2">
                       {col.label}
-                      <span className="text-slate-400">
+                      <span className="text-gray-400">
                         {sortConfig.key === col.key ? (
                           sortConfig.direction === 'asc' ? <ArrowUp size={14} className="text-primary" /> : <ArrowDown size={14} className="text-primary" />
                         ) : (
@@ -220,13 +220,13 @@ const PublicationsTable = ({ showActions = false }) => {
                     </div>
                     <div className="relative" onClick={(e) => e.stopPropagation()}>
                       <Search
-                        className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+                        className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400"
                         size={12}
                       />
                       <input
                         type="text"
                         placeholder={`Search...`}
-                        className="w-full pl-8 pr-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-normal normal-case shadow-sm placeholder:text-slate-300"
+                        className="w-full pl-8 pr-2 py-1.5 bg-white border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all font-normal normal-case shadow-sm placeholder:text-gray-300 hover:border-gray-300"
                         value={filters[col.key] || ""}
                         onChange={(e) =>
                           handleFilterChange(col.key, e.target.value)
@@ -238,7 +238,7 @@ const PublicationsTable = ({ showActions = false }) => {
                 ))}
                 {/* Action Column */}
                 {(showActions || isAuthenticated) && (
-                  <th className="px-4 py-3 w-24 align-top bg-slate-50/80 sticky right-0 z-20 shadow-[-5px_0_10px_-5px_rgb(0,0,0,0.05)] backdrop-blur-sm">
+                  <th className="px-4 py-3 w-24 align-top bg-gray-50/80 sticky right-0 z-20 shadow-[-5px_0_10px_-5px_rgb(0,0,0,0.1)] backdrop-blur-sm">
                     <div className="mb-2 text-center">Actions</div>
                   </th>
                 )}
@@ -246,10 +246,18 @@ const PublicationsTable = ({ showActions = false }) => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {currentItems.length > 0 ? (
-                currentItems.map((row) => (
-                  <tr
+                currentItems.map((row, index) => (
+                  <motion.tr
                     key={row.id}
-                    className="hover:bg-slate-100 transition-colors group"
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-50px" }}
+                    transition={{
+                      duration: 0.3,
+                      delay: index * 0.05,
+                      ease: "easeOut"
+                    }}
+                    className="hover:bg-gradient-to-r hover:from-primary-50/40 hover:to-transparent transition-all duration-200 group"
                   >
                     {columns.map((col) => (
                       <td
@@ -311,7 +319,7 @@ const PublicationsTable = ({ showActions = false }) => {
                         </div>
                       </td>
                     )}
-                  </tr>
+                  </motion.tr>
                 ))
               ) : (
                 <tr>
