@@ -298,6 +298,8 @@ const PublicationsTable = forwardRef(({ showActions = false }, ref) => {
                                   {row[col.key]}
                                   <span className="text-[10px] bg-indigo-100 text-indigo-600 px-1.5 rounded-full border border-indigo-200">YOU</span>
                                 </span>
+                              ) : col.key === 'dateOfApproval' && row[col.key] ? (
+                                <span>{new Date(row[col.key]).toLocaleDateString()}</span>
                               ) : (
                                 row[col.key] || <span className="text-slate-300">-</span>
                               )}

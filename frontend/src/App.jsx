@@ -4,6 +4,8 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import Home from './pages/Home';
 import Upload from './pages/Upload';
 import AdminPage from './components/data/AdminPage';
+import NotFound from './pages/NotFound';
+import ErrorBoundary from './components/common/ErrorBoundary';
 
 // Protected Route Wrapper
 const ProtectedRoute = ({ children }) => {
@@ -23,23 +25,33 @@ function App() {
     <AuthProvider>
       <Router>
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={
+            <ErrorBoundary>
+              <Home />
+            </ErrorBoundary>
+          } />
           <Route
             path="/upload"
             element={
-              <ProtectedRoute>
-                <Upload />
-              </ProtectedRoute>
+              <ErrorBoundary>
+                <ProtectedRoute>
+                  <Upload />
+                </ProtectedRoute>
+              </ErrorBoundary>
             }
           />
           <Route
             path="/admin-dashboard"
             element={
-              <ProtectedRoute>
-                <AdminPage />
-              </ProtectedRoute>
+              <ErrorBoundary>
+                <ProtectedRoute>
+                  <AdminPage />
+                </ProtectedRoute>
+              </ErrorBoundary>
             }
           />
+          {/* Catch all 404 */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
         <Toaster
           position="top-center"
