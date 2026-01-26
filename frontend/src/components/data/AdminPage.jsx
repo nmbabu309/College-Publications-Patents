@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { User, Trash2, Plus, Shield, AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
+import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../api/axios";
 import { useNavigate } from "react-router-dom";
@@ -15,10 +16,8 @@ const AdminPage = () => {
     const [logPage, setLogPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
     const [newAdminEmail, setNewAdminEmail] = useState("");
     const [isAdding, setIsAdding] = useState(false);
-    const [successMsg, setSuccessMsg] = useState("");
     const [isRefreshing, setIsRefreshing] = useState(false);
 
     useEffect(() => {
@@ -91,13 +90,11 @@ const AdminPage = () => {
         try {
             setIsAdding(true);
             await api.post("/admin/addAdmin", { addEmail: newAdminEmail });
-            setSuccessMsg(`Successfully added ${newAdminEmail} as admin.`);
+            toast.success(`Successfully added ${newAdminEmail} as admin.`);
             setNewAdminEmail("");
             fetchAdmins();
-            setTimeout(() => setSuccessMsg(""), 3000);
         } catch (err) {
-            setError(err.response?.data?.message || "Failed to add admin.");
-            setTimeout(() => setError(""), 3000);
+            toast.error(err.response?.data?.message || "Failed to add admin.");
         } finally {
             setIsAdding(false);
         }
@@ -108,7 +105,7 @@ const AdminPage = () => {
 
         try {
             await api.post("/admin/deleteAdmin", { deleteEmail: email });
-            setSuccessMsg(`Removed ${email} from admins.`);
+            toast.success(`Removed ${email} from admins.`);
             // If user deletes themselves, they should probably be redirected or state updated, 
             // but for now let's just refresh list (permission check will handle redirect on next action/refresh)
             if (user?.userEmail === email) {
@@ -116,10 +113,8 @@ const AdminPage = () => {
             } else {
                 fetchAdmins();
             }
-            setTimeout(() => setSuccessMsg(""), 3000);
         } catch (err) {
-            setError(err.response?.data?.message || "Failed to remove admin.");
-            setTimeout(() => setError(""), 3000);
+            toast.error(err.response?.data?.message || "Failed to remove admin.");
         }
     };
 
@@ -154,26 +149,7 @@ const AdminPage = () => {
                     </div>
 
                     {/* Notifications */}
-                    <AnimatePresence>
-                        {error && (
-                            <motion.div
-                                initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                                className="bg-red-50 text-red-600 p-4 rounded-xl border border-red-100 flex items-center gap-3"
-                            >
-                                <AlertCircle size={20} />
-                                {error}
-                            </motion.div>
-                        )}
-                        {successMsg && (
-                            <motion.div
-                                initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                                className="bg-emerald-50 text-emerald-600 p-4 rounded-xl border border-emerald-100 flex items-center gap-3"
-                            >
-                                <CheckCircle2 size={20} />
-                                {successMsg}
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
+                    {/* Notifications removed - using Toast now */}
 
                     <div className="grid gap-6 md:grid-cols-2">
 
@@ -354,16 +330,14 @@ const AdminPage = () => {
                                         if (confirm === "DELETE") {
                                             api.post("/admin/deleteAll")
                                                 .then(() => {
-                                                    setSuccessMsg("All entries deleted successfully.");
+                                                    toast.success("All entries deleted successfully.");
                                                     fetchLogs(); // Refresh logs
-                                                    setTimeout(() => setSuccessMsg(""), 3000);
                                                 })
                                                 .catch(err => {
-                                                    setError(err.response?.data?.message || "Failed to delete all entries.");
-                                                    setTimeout(() => setError(""), 3000);
+                                                    toast.error(err.response?.data?.message || "Failed to delete all entries.");
                                                 });
                                         } else if (confirm !== null) {
-                                            alert("Incorrect confirmation text. Action cancelled.");
+                                            toast.error("Incorrect confirmation text. Action cancelled.");
                                         }
                                     }}
                                     className="px-4 py-2 bg-white text-red-600 border border-red-200 hover:bg-red-600 hover:text-white rounded-lg font-medium transition-colors text-sm whitespace-nowrap"

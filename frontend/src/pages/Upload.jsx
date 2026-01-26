@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { Download, Upload as UploadIcon, FileSpreadsheet, ChevronLeft, RefreshCw } from "lucide-react";
+import toast from 'react-hot-toast';
 import Header from "../components/common/Header";
 import Footer from "../components/common/Footer";
 import UploadForm from "../components/forms/UploadForm";
@@ -42,7 +43,7 @@ const Upload = () => {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error("Download failed", err);
-      alert("Failed to download template");
+      toast.error("Failed to download template");
     }
   };
 

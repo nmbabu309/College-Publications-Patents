@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Save, User, Mail, Building2, Users, FileText, Calendar, Link, CheckCircle2, Sparkles, Award } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import { isValidEmailDomain, getEmailDomainError, ALLOWED_EMAIL_DOMAINS } from '../../config/constants';
 import api from '../../api/axios';
@@ -7,7 +8,6 @@ import CustomDatePicker from '../common/CustomDatePicker';
 
 const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup = false }) => {
     const [loading, setLoading] = useState(false);
-    const [msg, setMsg] = useState({ type: '', text: '' });
     const formRef = useRef(null);
 
     const initialForm = {
@@ -30,7 +30,7 @@ const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup =
     const [showOtherDesignation, setShowOtherDesignation] = useState(false);
     const [showOtherAuthors, setShowOtherAuthors] = useState(false);
     const [validationErrors, setValidationErrors] = useState({ email: '' });
-    const [showSuccessPopup, setShowSuccessPopup] = useState(false);
+
 
     const validateEmail = (email) => {
         if (!email || email.trim() === '') return '';
@@ -98,13 +98,12 @@ const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup =
         }
 
         setLoading(true);
-        setMsg({ type: '', text: '' });
 
         const emailError = validateEmail(formData.email);
 
         if (emailError) {
             setValidationErrors({ email: emailError });
-            setMsg({ type: 'error', text: 'Please fix validation errors before submitting.' });
+            toast.error('Please fix validation errors before submitting.');
             setLoading(false);
             return;
         }
@@ -119,18 +118,13 @@ const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup =
 
             if (initialData) {
                 await api.put('/form/formEntryUpdate', submitData);
-                setMsg({ type: 'success', text: 'Patent updated successfully!' });
+                toast.success('Patent updated successfully!');
             } else {
                 await api.post('/form/formEntry', submitData);
-                setMsg({ type: 'success', text: 'Patent submitted successfully!' });
+                toast.success('Patent submitted successfully!');
                 setFormData(initialForm);
                 setShowOtherDesignation(false);
                 setShowOtherAuthors(false);
-            }
-
-            if (!hideSuccessPopup) {
-                setShowSuccessPopup(true);
-                setTimeout(() => setShowSuccessPopup(false), 4000);
             }
 
             setTimeout(() => {
@@ -142,7 +136,7 @@ const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup =
 
         } catch (err) {
             console.error(err);
-            setMsg({ type: 'error', text: err.response?.data?.message || 'Failed to save patent. Please try again.' });
+            toast.error(err.response?.data?.message || 'Failed to save patent. Please try again.');
         } finally {
             setLoading(false);
         }
@@ -154,22 +148,6 @@ const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup =
 
     return (
         <form ref={formRef} onSubmit={(e) => e.preventDefault()} className="space-y-6">
-            <AnimatePresence>
-                {msg.text && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        className={`p-4 rounded-xl text-sm font-medium flex items-center gap-3 ${msg.type === 'success'
-                            ? 'bg-green-50 text-green-700 border-2 border-green-200'
-                            : 'bg-red-50 text-red-700 border-2 border-red-200'
-                            }`}
-                    >
-                        {msg.type === 'success' ? <CheckCircle2 size={20} /> : <Sparkles size={20} />}
-                        {msg.text}
-                    </motion.div>
-                )}
-            </AnimatePresence>
 
             {/* Faculty Information */}
             <div className={sectionClass}>
@@ -461,19 +439,7 @@ const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup =
             </motion.button>
 
             {/* Success Popup */}
-            <AnimatePresence>
-                {showSuccessPopup && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 50 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 50 }}
-                        className="fixed bottom-8 right-8 bg-green-600 text-white px-6 py-4 rounded-xl shadow-2xl z-50 flex items-center gap-3"
-                    >
-                        <CheckCircle2 size={24} />
-                        <span className="font-semibold">{initialData ? 'Patent Updated!' : 'Patent Submitted!'}</span>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            {/* Success Popup removed - using Toast now */}
         </form>
     );
 };

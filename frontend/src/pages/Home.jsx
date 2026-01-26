@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Download, ArrowRight, Sparkles, RefreshCw } from 'lucide-react';
+import toast from 'react-hot-toast';
 import Header from '../components/common/Header';
 import Footer from '../components/common/Footer';
 import PublicationsTable from '../components/data/PublicationsTable';
@@ -41,6 +42,7 @@ const Home = () => {
       await tableRef.current.refresh();
     } catch (error) {
       console.error('Failed to refresh:', error);
+      toast.error('Failed to refresh data');
     } finally {
       // Keep animation running for at least 600ms for smooth visual feedback
       setTimeout(() => setIsRefreshing(false), 600);

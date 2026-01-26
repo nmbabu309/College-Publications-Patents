@@ -8,9 +8,11 @@ import {
   FileText,
   ArrowUpDown,
   ArrowUp,
-  ArrowDown
+  ArrowDown,
+  Inbox
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import toast from "react-hot-toast";
 import api from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -107,9 +109,9 @@ const PublicationsTable = forwardRef(({ showActions = false }, ref) => {
       // Remove from local state
       setData((prev) => prev.filter((item) => item.id !== deleteId));
       setDeleteId(null);
-      console.log("Deleted successfully");
+      toast.success("Patent entry deleted successfully");
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to delete");
+      toast.error(err.response?.data?.message || "Failed to delete patent");
     }
   };
 
@@ -251,88 +253,116 @@ const PublicationsTable = forwardRef(({ showActions = false }, ref) => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {currentItems.length > 0 ? (
-                currentItems.map((row, index) => (
-                  <motion.tr
-                    key={row.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-50px" }}
-                    transition={{
-                      duration: 0.3,
-                      delay: index * 0.05,
-                      ease: "easeOut"
-                    }}
-                    className="hover:bg-gradient-to-r hover:from-primary-50/40 hover:to-transparent transition-all duration-200 group"
-                  >
-                    {columns.map((col) => (
-                      <td
-                        key={`${row.id}-${col.key}`}
-                        className="px-4 py-3 text-slate-700 border-r border-slate-100 last:border-r-0"
-                      >
-                        {col.isLink ? (
-                          row[col.key] ? (
-                            <a
-                              href={row[col.key]}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-primary hover:text-indigo-700 font-medium inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 rounded-md hover:bg-indigo-100 transition-colors"
-                            >
-                              <FileText size={14} /> View
-                            </a>
+                currentItems.map((row, index) => {
+                  const isOwnEntry = isAuthenticated && user?.userEmail === row.email;
+
+                  return (
+                    <motion.tr
+                      key={row.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, margin: "-50px" }}
+                      transition={{
+                        duration: 0.3,
+                        delay: index * 0.05,
+                        ease: "easeOut"
+                      }}
+                      className={`hover:bg-gradient-to-r hover:from-primary-50/40 hover:to-transparent transition-all duration-200 group ${isOwnEntry ? "bg-indigo-50/40 border-l-[3px] border-l-indigo-400" : "border-l-[3px] border-l-transparent"
+                        }`}
+                    >
+                      {columns.map((col) => (
+                        <td
+                          key={`${row.id}-${col.key}`}
+                          className="px-4 py-3 text-slate-700 border-r border-slate-100 last:border-r-0"
+                        >
+                          {col.isLink ? (
+                            row[col.key] ? (
+                              <a
+                                href={row[col.key]}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-primary hover:text-indigo-700 font-medium inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 rounded-md hover:bg-indigo-100 transition-colors"
+                              >
+                                <FileText size={14} /> View
+                              </a>
+                            ) : (
+                              <span className="text-slate-300 ml-2">-</span>
+                            )
                           ) : (
-                            <span className="text-slate-300 ml-2">-</span>
-                          )
-                        ) : (
-                          <div
-                            className="whitespace-normal break-words"
-                            style={{ minWidth: col.minWidth, maxWidth: "300px" }}
-                          >
-                            {row[col.key] || (
-                              <span className="text-slate-300">-</span>
+                            <div
+                              className="whitespace-normal break-words"
+                              style={{ minWidth: col.minWidth, maxWidth: "300px" }}
+                            >
+                              {col.key === 'email' && isOwnEntry ? (
+                                <span className="font-semibold text-indigo-700 flex items-center gap-1">
+                                  {row[col.key]}
+                                  <span className="text-[10px] bg-indigo-100 text-indigo-600 px-1.5 rounded-full border border-indigo-200">YOU</span>
+                                </span>
+                              ) : (
+                                row[col.key] || <span className="text-slate-300">-</span>
+                              )}
+                            </div>
+                          )}
+                        </td>
+                      ))}
+                      {(showActions || isAuthenticated) && (
+                        <td className="px-4 py-3 text-center sticky right-0 bg-white group-hover:bg-slate-50 shadow-[-5px_0_10px_-5px_rgb(0,0,0,0.05)] border-l border-transparent z-10">
+                          <div className="flex items-center justify-center gap-1">
+                            {/* Check permissions: Owner OR Admin */}
+                            {isAuthenticated &&
+                              (isAdmin || user?.userEmail === row.email) ? (
+                              <>
+                                <button
+                                  onClick={() => handleEditClick(row)}
+                                  className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50/80 rounded-lg transition-all hover:scale-105 active:scale-95"
+                                  title="Edit Entry"
+                                >
+                                  <Edit size={16} />
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteClick(row)}
+                                  className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50/80 rounded-lg transition-all hover:scale-105 active:scale-95"
+                                  title="Delete Entry"
+                                >
+                                  <Trash2 size={16} />
+                                </button>
+                              </>
+                            ) : (
+                              <span className="text-slate-200 text-xs px-2">
+                                Read-only
+                              </span>
                             )}
                           </div>
-                        )}
-                      </td>
-                    ))}
-                    {(showActions || isAuthenticated) && (
-                      <td className="px-4 py-3 text-center sticky right-0 bg-white group-hover:bg-slate-50 shadow-[-5px_0_10px_-5px_rgb(0,0,0,0.05)] border-l border-transparent z-10">
-                        <div className="flex items-center justify-center gap-1">
-                          {/* Check permissions: Owner OR Admin */}
-                          {isAuthenticated &&
-                            (isAdmin || user?.userEmail === row.email) ? (
-                            <>
-                              <button
-                                onClick={() => handleEditClick(row)}
-                                className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50/80 rounded-lg transition-all hover:scale-105 active:scale-95"
-                                title="Edit Entry"
-                              >
-                                <Edit size={16} />
-                              </button>
-                              <button
-                                onClick={() => handleDeleteClick(row)}
-                                className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50/80 rounded-lg transition-all hover:scale-105 active:scale-95"
-                                title="Delete Entry"
-                              >
-                                <Trash2 size={16} />
-                              </button>
-                            </>
-                          ) : (
-                            <span className="text-slate-200 text-xs px-2">
-                              Read-only
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                    )}
-                  </motion.tr>
-                ))
+                        </td>
+                      )}
+                    </motion.tr>
+                  );
+                })
               ) : (
                 <tr>
                   <td
-                    colSpan={columns.length + 1}
-                    className="p-8 text-center text-slate-500 italic"
+                    colSpan={columns.length + (showActions || isAuthenticated ? 1 : 0)}
+                    className="p-12 text-center"
                   >
-                    No patents found.
+                    <div className="flex flex-col items-center justify-center text-slate-400">
+                      <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4">
+                        <Inbox size={32} className="text-slate-300" />
+                      </div>
+                      <h3 className="text-lg font-semibold text-slate-600 mb-1">No patents found</h3>
+                      <p className="text-sm text-slate-500 max-w-xs mx-auto">
+                        {Object.keys(filters).length > 0
+                          ? "Try adjusting your search filters to find what you're looking for."
+                          : "Be the first faculty member to submit a patent entry!"}
+                      </p>
+                      {Object.keys(filters).length > 0 && (
+                        <button
+                          onClick={() => setFilters({})}
+                          className="mt-4 text-sm text-primary font-medium hover:underline"
+                        >
+                          Clear all filters
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               )}
