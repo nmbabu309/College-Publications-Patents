@@ -19,13 +19,20 @@ import { useNavigate } from "react-router-dom";
 import EditPublicationModal from "../forms/EditPublicationModal";
 import LoadingSkeleton from "../common/LoadingSkeleton";
 
-const PublicationsTable = forwardRef(({ showActions = false }, ref) => {
+const PublicationsTable = forwardRef(({ showActions = false, externalFilters = {} }, ref) => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [filters, setFilters] = useState({});
+  const [filters, setFilters] = useState(externalFilters);
   const { user, isAuthenticated, isAdmin } = useAuth();
   const navigate = useNavigate();
+
+  // Sync external filters
+  // Sync external filters
+  useEffect(() => {
+    setFilters(externalFilters);
+    setCurrentPage(1);
+  }, [JSON.stringify(externalFilters)]);
 
   // Pagination state (server-side)
   const [currentPage, setCurrentPage] = useState(1);
@@ -211,7 +218,7 @@ const PublicationsTable = forwardRef(({ showActions = false }, ref) => {
                 {columns.map((col) => (
                   <th
                     key={col.key}
-                    className="px-4 py-3 align-top bg-gray-50/50 hover:bg-primary-50 hover:text-primary-700 cursor-pointer transition-all duration-200 group select-none border-r border-gray-200 last:border-r-0"
+                    className="px-4 py-3.5 align-top bg-slate-100/80 text-slate-600 font-semibold text-xs uppercase tracking-wider cursor-pointer border-b border-slate-200 hover:bg-slate-200/80 hover:text-indigo-600 transition-colors duration-200 group select-none first:rounded-tl-xl"
                     style={{ minWidth: col.minWidth }}
                     onClick={() => requestSort(col.key)}
                   >
@@ -233,7 +240,7 @@ const PublicationsTable = forwardRef(({ showActions = false }, ref) => {
                       <input
                         type="text"
                         placeholder={`Search...`}
-                        className="w-full pl-8 pr-2 py-1.5 bg-white border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all font-normal normal-case shadow-sm placeholder:text-gray-300 hover:border-gray-300"
+                        className="w-full pl-8 pr-2 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-medium shadow-sm placeholder:text-slate-400 hover:border-slate-300"
                         value={filters[col.key] || ""}
                         onChange={(e) =>
                           handleFilterChange(col.key, e.target.value)
@@ -245,8 +252,8 @@ const PublicationsTable = forwardRef(({ showActions = false }, ref) => {
                 ))}
                 {/* Action Column */}
                 {(showActions || isAuthenticated) && (
-                  <th className="px-4 py-3 w-24 align-top bg-gray-50/80 sticky right-0 z-20 shadow-[-5px_0_10px_-5px_rgb(0,0,0,0.1)] backdrop-blur-sm">
-                    <div className="mb-2 text-center">Actions</div>
+                  <th className="px-4 py-3.5 w-24 align-top bg-slate-100/90 sticky right-0 z-20 shadow-[-5px_0_10px_-5px_rgb(0,0,0,0.1)] backdrop-blur-sm border-b border-slate-200 rounded-tr-xl">
+                    <div className="mb-2 text-center text-slate-600 font-semibold text-xs uppercase tracking-wider">Actions</div>
                   </th>
                 )}
               </tr>
@@ -273,7 +280,7 @@ const PublicationsTable = forwardRef(({ showActions = false }, ref) => {
                       {columns.map((col) => (
                         <td
                           key={`${row.id}-${col.key}`}
-                          className="px-4 py-3 text-slate-700 border-r border-slate-100 last:border-r-0"
+                          className="px-4 py-4 text-slate-700 border-b border-slate-50 last:border-0"
                         >
                           {col.isLink ? (
                             row[col.key] ? (
@@ -448,10 +455,10 @@ const PublicationsTable = forwardRef(({ showActions = false }, ref) => {
             </div>
           )}
         </div>
-      </motion.div>
+      </motion.div >
 
       {/* Delete Confirmation Modal */}
-      <AnimatePresence>
+      < AnimatePresence >
         {deleteId && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <motion.div
@@ -496,11 +503,12 @@ const PublicationsTable = forwardRef(({ showActions = false }, ref) => {
               </div>
             </motion.div>
           </div>
-        )}
-      </AnimatePresence>
+        )
+        }
+      </AnimatePresence >
 
       {/* Edit Modal */}
-      <EditPublicationModal
+      < EditPublicationModal
         isOpen={isEditOpen}
         onClose={() => {
           setIsEditOpen(false);

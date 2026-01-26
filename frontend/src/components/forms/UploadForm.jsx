@@ -6,7 +6,7 @@ import { isValidEmailDomain, getEmailDomainError, ALLOWED_EMAIL_DOMAINS } from '
 import api from '../../api/axios';
 import CustomDatePicker from '../common/CustomDatePicker';
 
-const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup = false }) => {
+const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup = false, onFormChange }) => {
     const [loading, setLoading] = useState(false);
     const formRef = useRef(null);
 
@@ -89,7 +89,14 @@ const UploadForm = ({ onSuccess, initialData = null, onClose, hideSuccessPopup =
             setValidationErrors(prev => ({ ...prev, email: error }));
         }
 
-        setFormData(prev => ({ ...prev, [name]: value }));
+        const newFormData = { ...formData, [name]: value };
+        setFormData(newFormData);
+
+        // Trigger live search for side panel if available
+        if (onFormChange && typeof onFormChange === 'function') {
+            // Debounce could be added here or in parent
+            onFormChange(newFormData);
+        }
     };
 
     const handleSubmit = async () => {

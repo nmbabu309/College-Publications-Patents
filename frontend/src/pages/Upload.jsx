@@ -6,17 +6,76 @@ import Footer from "../components/common/Footer";
 import UploadForm from "../components/forms/UploadForm";
 import BulkImport from "../components/forms/BulkImport";
 import PublicationsTable from "../components/data/PublicationsTable";
+import SidePanel from "../components/common/SidePanel";
 import api from "../api/axios";
 
 const Upload = () => {
+
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [isBulkImportOpen, setIsBulkImportOpen] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // Side Panel State
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const [searchFilters, setSearchFilters] = useState({});
+
   const tableRef = useRef();
 
   const handleSuccess = () => {
     // Trigger table refresh
     setRefreshTrigger((prev) => prev + 1);
+  };
+
+  const onFormChange = (formattedData) => {
+    // This callback receives cleaned data from the form
+    // We only want to trigger the side panel if significant fields have data
+    const filters = {};
+    let hasSearchable = false;
+
+    if (formattedData.patentTitle && formattedData.patentTitle.length > 0) {
+      filters.patentTitle = formattedData.patentTitle;
+      hasSearchable = true;
+    }
+    if (formattedData.patentId && formattedData.patentId.length > 0) {
+      filters.patentId = formattedData.patentId;
+      hasSearchable = true;
+    }
+
+    if (formattedData.facultyName && formattedData.facultyName.length > 0) {
+      filters.facultyName = formattedData.facultyName;
+      hasSearchable = true;
+    }
+
+    if (formattedData.email && formattedData.email.length > 0) {
+      filters.email = formattedData.email;
+      hasSearchable = true;
+    }
+
+    if (formattedData.designation && formattedData.designation.length > 0) {
+      filters.designation = formattedData.designation;
+      // Allow designation to trigger if it's selected
+      if (formattedData.designation !== "Select Designation") {
+        hasSearchable = true;
+      }
+    }
+
+    if (formattedData.department && formattedData.department.length > 0) {
+      filters.department = formattedData.department;
+      if (formattedData.department !== "Select Department") {
+        hasSearchable = true;
+      }
+    }
+
+    if (hasSearchable) {
+      setSearchFilters(filters);
+      setIsPanelOpen(true);
+    } else if (Object.keys(filters).length > 0 && isPanelOpen) {
+      setSearchFilters(filters);
+    }
+  };
+
+  const handleClearPanel = () => {
+    setSearchFilters({});
   };
 
   const handleDownloadTemplate = async () => {
@@ -47,21 +106,6 @@ const Upload = () => {
     }
   };
 
-  // Handle refresh with animation
-  const handleRefresh = async () => {
-    if (!tableRef.current || isRefreshing) return;
-
-    setIsRefreshing(true);
-    try {
-      await tableRef.current.refresh();
-    } catch (error) {
-      console.error('Failed to refresh:', error);
-    } finally {
-      // Keep animation running for at least 600ms for smooth visual feedback
-      setTimeout(() => setIsRefreshing(false), 600);
-    }
-  };
-
   return (
     <div className="min-h-screen flex flex-col bg-[--background]">
       <Header />
@@ -87,7 +131,7 @@ const Upload = () => {
                 <UploadIcon size={24} />
                 Add New Patent
               </h2>
-              <UploadForm onSuccess={handleSuccess} />
+              <UploadForm onSuccess={handleSuccess} onFormChange={onFormChange} />
             </div>
           </div>
 
@@ -151,28 +195,6 @@ const Upload = () => {
           </div>
         </div>
 
-        {/* Bottom Section: Database Preview */}
-        <div className="flex flex-col bg-white rounded-2xl shadow-lg border border-slate-200 min-h-[500px]">
-          <div className="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-            <h3 className="font-semibold text-sm uppercase tracking-wide text-slate-500 flex items-center gap-2">
-              Database Preview
-            </h3>
-            <button
-              onClick={handleRefresh}
-              disabled={isRefreshing}
-              className="p-2 bg-white hover:bg-slate-100 text-slate-600 rounded-lg transition-all shadow-sm border border-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Refresh data"
-            >
-              <RefreshCw
-                size={16}
-                className={isRefreshing ? 'animate-spin' : ''}
-              />
-            </button>
-          </div>
-          <div className="flex-grow p-0 overflow-hidden">
-            <PublicationsTable ref={tableRef} key={refreshTrigger} showActions={true} />
-          </div>
-        </div>
       </main>
 
       <Footer />
@@ -182,6 +204,23 @@ const Upload = () => {
         onClose={() => setIsBulkImportOpen(false)}
         onSuccess={handleSuccess}
       />
+
+      <SidePanel
+        isOpen={isPanelOpen}
+        onClose={() => setIsPanelOpen(false)}
+        title="Check for Duplicates"
+        onClear={handleClearPanel}
+      >
+        <div className="mb-4 text-sm text-slate-500 bg-blue-50 p-3 rounded-lg border border-blue-100">
+          Checking for similar entries based on your input...
+        </div>
+        <PublicationsTable
+          ref={tableRef}
+          key={refreshTrigger}
+          showActions={false}
+          externalFilters={searchFilters}
+        />
+      </SidePanel>
     </div>
   );
 };

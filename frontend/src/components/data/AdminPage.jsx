@@ -127,10 +127,11 @@ const AdminPage = () => {
                 <div className="max-w-4xl mx-auto space-y-5">
 
                     {/* Header Section */}
+                    {/* Header Section */}
                     <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                        <div className="flex items-center justify-between">
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                             <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600">
+                                <div className="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600 shrink-0">
                                     <Shield size={28} />
                                 </div>
                                 <div>
@@ -140,7 +141,7 @@ const AdminPage = () => {
                             </div>
                             <button
                                 onClick={() => navigate("/")}
-                                className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium transition-colors"
+                                className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium transition-colors"
                             >
                                 <ChevronLeft size={18} />
                                 Back to Home
@@ -251,12 +252,12 @@ const AdminPage = () => {
                             <div className="overflow-hidden rounded-xl border border-slate-200">
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-left text-sm">
-                                        <thead className="bg-slate-50 border-b border-slate-200">
+                                        <thead className="bg-slate-100/50 border-b border-slate-200">
                                             <tr>
-                                                <th className="px-4 py-3 font-semibold text-slate-600">Action</th>
-                                                <th className="px-4 py-3 font-semibold text-slate-600">User</th>
-                                                <th className="px-4 py-3 font-semibold text-slate-600">Details</th>
-                                                <th className="px-4 py-3 font-semibold text-slate-600">Time</th>
+                                                <th className="px-5 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Action</th>
+                                                <th className="px-5 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">User</th>
+                                                <th className="px-5 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Details</th>
+                                                <th className="px-5 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Time</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-100">
@@ -268,19 +269,19 @@ const AdminPage = () => {
                                                 </tr>
                                             ) : (
                                                 logs.map((log) => (
-                                                    <tr key={log.id} className="hover:bg-slate-50/50">
-                                                        <td className="px-4 py-3">
-                                                            <span className={`inline-flex px-2 py-0.5 rounded textxs font-medium ${log.action === 'DELETE' || log.action === 'DELETE_ALL' ? 'bg-red-50 text-red-700' :
-                                                                log.action === 'CREATE' ? 'bg-emerald-50 text-emerald-700' :
-                                                                    log.action === 'UPDATE' || log.action === 'BATCH_UPDATE' ? 'bg-amber-50 text-amber-700' :
-                                                                        'bg-indigo-50 text-indigo-700'
+                                                    <tr key={log.id} className="hover:bg-slate-50 transition-colors">
+                                                        <td className="px-5 py-3">
+                                                            <span className={`inline-flex px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide uppercase ${log.action === 'DELETE' || log.action === 'DELETE_ALL' ? 'bg-red-100 text-red-700' :
+                                                                log.action === 'CREATE' ? 'bg-emerald-100 text-emerald-700' :
+                                                                    log.action === 'UPDATE' || log.action === 'BATCH_UPDATE' ? 'bg-amber-100 text-amber-700' :
+                                                                        'bg-indigo-100 text-indigo-700'
                                                                 }`}>
                                                                 {log.action}
                                                             </span>
                                                         </td>
-                                                        <td className="px-4 py-3 text-slate-600">{log.user_email}</td>
-                                                        <td className="px-4 py-3 text-slate-500">{log.details}</td>
-                                                        <td className="px-4 py-3 text-slate-400 whitespace-nowrap">
+                                                        <td className="px-5 py-3 text-sm text-slate-700 font-medium">{log.user_email}</td>
+                                                        <td className="px-5 py-3 text-sm text-slate-500">{log.details}</td>
+                                                        <td className="px-5 py-3 text-xs text-slate-400 whitespace-nowrap">
                                                             {new Date(log.timestamp).toLocaleString()}
                                                         </td>
                                                     </tr>
