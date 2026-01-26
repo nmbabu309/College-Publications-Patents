@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Download, Upload as UploadIcon, FileSpreadsheet, ChevronLeft } from "lucide-react";
+import { useState, useRef } from "react";
+import { Download, Upload as UploadIcon, FileSpreadsheet, ChevronLeft, RefreshCw } from "lucide-react";
 import Header from "../components/common/Header";
 import Footer from "../components/common/Footer";
 import UploadForm from "../components/forms/UploadForm";
@@ -10,6 +10,8 @@ import api from "../api/axios";
 const Upload = () => {
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [isBulkImportOpen, setIsBulkImportOpen] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const tableRef = useRef();
 
   const handleSuccess = () => {
     // Trigger table refresh
@@ -41,6 +43,21 @@ const Upload = () => {
     } catch (err) {
       console.error("Download failed", err);
       alert("Failed to download template");
+    }
+  };
+
+  // Handle refresh with animation
+  const handleRefresh = async () => {
+    if (!tableRef.current || isRefreshing) return;
+
+    setIsRefreshing(true);
+    try {
+      await tableRef.current.refresh();
+    } catch (error) {
+      console.error('Failed to refresh:', error);
+    } finally {
+      // Keep animation running for at least 600ms for smooth visual feedback
+      setTimeout(() => setIsRefreshing(false), 600);
     }
   };
 
@@ -139,9 +156,20 @@ const Upload = () => {
             <h3 className="font-semibold text-sm uppercase tracking-wide text-slate-500 flex items-center gap-2">
               Database Preview
             </h3>
+            <button
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              className="p-2 bg-white hover:bg-slate-100 text-slate-600 rounded-lg transition-all shadow-sm border border-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              title="Refresh data"
+            >
+              <RefreshCw
+                size={16}
+                className={isRefreshing ? 'animate-spin' : ''}
+              />
+            </button>
           </div>
           <div className="flex-grow p-0 overflow-hidden">
-            <PublicationsTable key={refreshTrigger} showActions={true} />
+            <PublicationsTable ref={tableRef} key={refreshTrigger} showActions={true} />
           </div>
         </div>
       </main>

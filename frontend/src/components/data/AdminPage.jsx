@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { User, Trash2, Plus, Shield, AlertCircle, CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
+import { User, Trash2, Plus, Shield, AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../api/axios";
 import { useNavigate } from "react-router-dom";
@@ -19,6 +19,7 @@ const AdminPage = () => {
     const [newAdminEmail, setNewAdminEmail] = useState("");
     const [isAdding, setIsAdding] = useState(false);
     const [successMsg, setSuccessMsg] = useState("");
+    const [isRefreshing, setIsRefreshing] = useState(false);
 
     useEffect(() => {
         if (!authLoading && !isAuthenticated) {
@@ -50,14 +51,22 @@ const AdminPage = () => {
         }
     }, [authLoading, isAdmin]);
 
-    const fetchLogs = async (page = 1) => {
+    const fetchLogs = async (page = 1, withAnimation = false) => {
         try {
+            if (withAnimation) {
+                setIsRefreshing(true);
+            }
             const response = await api.get(`/admin/logs?page=${page}&limit=10`);
             setLogs(response.data.logs); // Now expecting { logs, total, page, totalPages }
             setTotalPages(response.data.totalPages);
             setLogPage(page);
         } catch (err) {
             console.error("Failed to fetch logs", err);
+        } finally {
+            if (withAnimation) {
+                // Keep animation running for at least 600ms for smooth visual feedback
+                setTimeout(() => setIsRefreshing(false), 600);
+            }
         }
     };
 
@@ -250,8 +259,16 @@ const AdminPage = () => {
                                     <Shield size={20} className="text-indigo-500" />
                                     <h2 className="text-lg font-bold text-slate-800">System Audit Logs</h2>
                                 </div>
-                                <button onClick={() => fetchLogs(1)} className="text-sm text-indigo-600 hover:text-indigo-700 font-medium">
-                                    Refresh
+                                <button
+                                    onClick={() => fetchLogs(1, true)}
+                                    disabled={isRefreshing}
+                                    className="p-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-lg transition-all shadow-sm border border-indigo-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    title="Refresh logs"
+                                >
+                                    <RefreshCw
+                                        size={16}
+                                        className={isRefreshing ? 'animate-spin' : ''}
+                                    />
                                 </button>
                             </div>
 

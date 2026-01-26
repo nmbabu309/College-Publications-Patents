@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, forwardRef, useImperativeHandle } from "react";
 import {
   Search,
   Loader2,
@@ -17,7 +17,7 @@ import { useNavigate } from "react-router-dom";
 import EditPublicationModal from "../forms/EditPublicationModal";
 import LoadingSkeleton from "../common/LoadingSkeleton";
 
-const PublicationsTable = ({ showActions = false }) => {
+const PublicationsTable = forwardRef(({ showActions = false }, ref) => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -38,6 +38,11 @@ const PublicationsTable = ({ showActions = false }) => {
   // Edit state
   const [editItem, setEditItem] = useState(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
+
+  // Expose refresh method to parent component
+  useImperativeHandle(ref, () => ({
+    refresh: fetchData
+  }));
 
   useEffect(() => {
     fetchData();
@@ -474,6 +479,9 @@ const PublicationsTable = ({ showActions = false }) => {
       />
     </>
   );
-};
+});
+
+PublicationsTable.displayName = 'PublicationsTable';
 
 export default PublicationsTable;
+

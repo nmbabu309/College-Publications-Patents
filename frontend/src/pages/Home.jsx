@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Download, ArrowRight, Sparkles } from 'lucide-react';
+import { Download, ArrowRight, Sparkles, RefreshCw } from 'lucide-react';
 import Header from '../components/common/Header';
 import Footer from '../components/common/Footer';
 import PublicationsTable from '../components/data/PublicationsTable';
@@ -10,8 +10,10 @@ import { useNavigate } from 'react-router-dom';
 
 const Home = () => {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const tableRef = useRef();
 
   // Smooth scroll to patents section with header offset
   const handleScrollToPatents = () => {
@@ -27,6 +29,21 @@ const Home = () => {
         top: offsetPosition,
         behavior: 'smooth'
       });
+    }
+  };
+
+  // Handle refresh with animation
+  const handleRefresh = async () => {
+    if (!tableRef.current || isRefreshing) return;
+
+    setIsRefreshing(true);
+    try {
+      await tableRef.current.refresh();
+    } catch (error) {
+      console.error('Failed to refresh:', error);
+    } finally {
+      // Keep animation running for at least 600ms for smooth visual feedback
+      setTimeout(() => setIsRefreshing(false), 600);
     }
   };
 
@@ -158,19 +175,32 @@ const Home = () => {
                 Browse all faculty research patents and innovations
               </p>
             </div>
-            <a
-              href="/form/downloadExcel"
-              target="_blank"
-              download
-              className="btn btn-secondary shadow-sm hover:shadow-md"
-            >
-              <Download size={18} />
-              <span>Export Data</span>
-            </a>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={handleRefresh}
+                disabled={isRefreshing}
+                className="btn btn-secondary shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                title="Refresh data"
+              >
+                <RefreshCw
+                  size={18}
+                  className={isRefreshing ? 'animate-spin' : ''}
+                />
+              </button>
+              <a
+                href="/form/downloadExcel"
+                target="_blank"
+                download
+                className="btn btn-secondary shadow-sm hover:shadow-md"
+              >
+                <Download size={18} />
+                <span>Export Data</span>
+              </a>
+            </div>
           </motion.div>
 
           {/* Table */}
-          <PublicationsTable />
+          <PublicationsTable ref={tableRef} />
         </motion.section>
       </main>
 
